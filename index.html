@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>ALOS — Personal Life Coach</title>
+<style>
+  :root{
+    --bg:#0F1115; --bg2:#12141C; --surface:#191D29; --surface2:#1F2433;
+    --border:#2A3040; --text:#E8EAF2; --muted:#8B92A6; --faint:#5B6175;
+    --emerald:#10B981; --emerald-dim:#0c8f64; --violet:#8B7CF6; --violet-dim:#6f5fe0;
+    --danger:#EF4444; --warn:#F59E0B; --radius:16px; --shadow:0 8px 28px rgba(0,0,0,.45);
+    --maxw:480px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo",
+    "Malgun Gothic",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  #app{max-width:var(--maxw);margin:0 auto;min-height:100vh;
+    background:linear-gradient(180deg,var(--bg2),var(--bg));
+    padding-bottom:84px;position:relative;overflow-x:hidden}
+  .topbar{padding:18px 18px 6px;display:flex;align-items:center;justify-content:space-between}
+  .topbar h1{font-size:20px;margin:0;letter-spacing:.5px;font-weight:800}
+  .topbar h1 span{color:var(--emerald)}
+  .topbar .wk{font-size:12px;color:var(--muted)}
+  .topbar .ico{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;padding:6px}
+  #view{padding:6px 16px 16px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .card h2{font-size:14px;margin:0 0 12px;color:var(--muted);font-weight:700;
+    letter-spacing:.3px;text-transform:uppercase}
+  .row{display:flex;gap:10px}
+  .muted{color:var(--muted)} .faint{color:var(--faint)} .em{color:var(--emerald)} .vi{color:var(--violet)}
+  .big{font-size:44px;font-weight:800;line-height:1}
+  .sub{font-size:12px;color:var(--muted);margin-top:4px}
+  /* ring */
+  .ringwrap{display:flex;align-items:center;gap:18px}
+  .ring{position:relative;width:124px;height:124px;flex:0 0 124px}
+  .ring .lbl{position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center}
+  .ring .lbl .n{font-size:26px;font-weight:800}
+  .ring .lbl .u{font-size:10px;color:var(--muted);letter-spacing:1px}
+  /* bars */
+  .bars{display:flex;align-items:flex-end;gap:6px;height:96px;margin-top:8px}
+  .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
+  .bar .col{width:100%;background:linear-gradient(180deg,var(--emerald),var(--emerald-dim));
+    border-radius:6px 6px 3px 3px;min-height:3px;transition:height .4s ease;margin-top:auto}
+  .bar.vi .col{background:linear-gradient(180deg,var(--violet),var(--violet-dim))}
+  .bar .d{font-size:10px;color:var(--faint)}
+  .bar .v{font-size:10px;color:var(--muted)}
+  .bar.today .d{color:var(--emerald);font-weight:700}
+  /* stats grid */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px}
+  .stat .k{font-size:11px;color:var(--muted)} .stat .v{font-size:20px;font-weight:700;margin-top:3px}
+  /* buttons / inputs */
+  button.btn{background:var(--emerald);color:#04130d;border:none;border-radius:12px;
+    padding:12px 16px;font-size:14px;font-weight:700;cursor:pointer;width:100%}
+  button.btn.alt{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+  button.btn.vi{background:var(--violet);color:#0c0820}
+  button.btn:disabled{opacity:.45;cursor:not-allowed}
+  .btnrow{display:flex;gap:8px}
+  input,textarea,select{width:100%;background:var(--bg2);border:1px solid var(--border);
+    color:var(--text);border-radius:10px;padding:11px 12px;font-size:14px;font-family:inherit}
+  textarea{resize:vertical;min-height:84px;line-height:1.5}
+  label.fl{display:block;font-size:12px;color:var(--muted);margin:12px 0 5px}
+  /* chips */
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{padding:7px 12px;border-radius:999px;border:1px solid var(--border);
+    background:var(--surface2);color:var(--muted);font-size:13px;cursor:pointer;user-select:none}
+  .chip.on{background:rgba(16,185,129,.16);border-color:var(--emerald);color:var(--emerald)}
+  .chip.neg.on{background:rgba(239,68,68,.14);border-color:var(--danger);color:#fca5a5}
+  /* diary list */
+  .entry{background:var(--surface2);border:1px solid var(--border);border-radius:12px;
+    padding:12px;margin-bottom:10px}
+  .entry .meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px}
+  .entry .tag{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(139,124,246,.15);color:var(--violet)}
+  .entry p{margin:0;font-size:14px;line-height:1.55;white-space:pre-wrap}
+  .entry .del{float:right;background:none;border:none;color:var(--faint);cursor:pointer;font-size:12px}
+  /* recommendation */
+  .rec{background:linear-gradient(135deg,rgba(16,185,129,.10),rgba(139,124,246,.08));
+    border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px}
+  .rec h3{margin:0 0 6px;font-size:15px}
+  .rec .why{font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 0 8px}
+  .rec .act{font-size:13.5px;color:var(--emerald);font-weight:600;display:flex;gap:7px}
+  .rec .act::before{content:"→";opacity:.8}
+  .pill{display:inline-block;font-size:11px;padding:3px 9px;border-radius:999px;
+    background:var(--surface2);border:1px solid var(--border);color:var(--muted);margin:0 6px 6px 0}
+  /* music rows */
+  .lrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+  .lrow:last-child{border-bottom:none}
+  .lrow .rk{width:20px;color:var(--faint);font-size:13px;font-weight:700;text-align:center}
+  .lrow .nm{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lrow .ct{font-size:12px;color:var(--muted)}
+  .lrow .ar{font-size:11px;color:var(--faint)}
+  /* horizontal usage bars (screen time) */
+  .hrow{display:flex;align-items:center;gap:10px;margin:10px 0}
+  .hrow .hn{width:80px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 0 auto}
+  .hrow .htrack{flex:1;height:9px;background:var(--surface2);border-radius:5px;overflow:hidden}
+  .hrow .hfill{height:100%;background:linear-gradient(90deg,var(--violet),var(--violet-dim));border-radius:5px;transition:width .4s ease}
+  .hrow .hfill.em{background:linear-gradient(90deg,var(--emerald),var(--emerald-dim))}
+  .hrow .hfill.warn{background:linear-gradient(90deg,#F59E0B,#d97706)}
+  .hrow .hv{font-size:11px;color:var(--muted);width:78px;text-align:right;flex:0 0 auto}
+  .segbar{display:flex;height:16px;border-radius:6px;overflow:hidden;background:var(--surface2);margin:6px 0 10px}
+  .segbar > div{height:100%}
+  .seglg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--muted)}
+  .seglg .dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:middle}
+  .addcal{background:var(--surface2);border:1px solid var(--border);color:var(--violet);border-radius:8px;
+    padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+  .addcal:active{background:rgba(139,124,246,.18)}
+  /* week calendar (가로 7열) */
+  .wkcal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:6px}
+  .wkday{display:flex;flex-direction:column;gap:4px;padding:5px 2px 7px;border-radius:8px;
+    min-width:0;background:var(--surface2)}
+  .wkday.today{background:rgba(139,124,246,.16);outline:1px solid rgba(139,124,246,.4)}
+  .wkd{text-align:center;line-height:1.1}
+  .wkd .dow{display:block;font-size:10.5px;font-weight:700}
+  .wkd .dnum{display:block;font-size:15px;font-weight:800;margin-top:1px}
+  .wkday.today .wkd .dnum{color:var(--violet)}
+  .wkev{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .evchip{font-size:10px;background:var(--surface);border-radius:5px;padding:3px 4px;
+    border-left:3px solid var(--violet);overflow:hidden;min-width:0}
+  .evchip .evt{display:block;color:var(--muted);font-weight:700;font-size:9px;line-height:1.2}
+  .evchip .evtt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+    overflow:hidden;line-height:1.2;word-break:break-word}
+  .wkev .none{font-size:11px;color:var(--faint);text-align:center;padding:2px 0}
+  /* nav */
+  .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:var(--maxw);
+    background:rgba(16,18,26,.92);backdrop-filter:blur(12px);border-top:1px solid var(--border);
+    display:flex;padding:8px 8px 14px;z-index:50}
+  .nav button{flex:1;background:none;border:none;color:var(--faint);font-size:11px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0}
+  .nav button .i{font-size:19px;line-height:1}
+  .nav button.on{color:var(--emerald)}
+  /* onboarding */
+  .ob{position:fixed;inset:0;z-index:100;background:linear-gradient(180deg,#0c0e15,#12141c);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center}
+  .ob .logo{width:70px;height:70px;border-radius:20px;
+    background:linear-gradient(135deg,var(--violet),var(--violet-dim));
+    display:flex;align-items:center;justify-content:center;font-size:34px;margin-bottom:18px;
+    box-shadow:0 10px 30px rgba(139,124,246,.4)}
+  .ob h1{font-size:34px;margin:0;letter-spacing:1px}
+  .ob .tl{font-size:12px;letter-spacing:3px;color:var(--violet);margin:6px 0 26px}
+  .ob .desc{font-size:14.5px;line-height:1.7;color:var(--muted);max-width:360px;margin-bottom:8px}
+  .ob .desc b{color:var(--text)}
+  .ob .feat{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:360px;width:100%;margin:22px 0}
+  .ob .feat .f{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:left}
+  .ob .feat .f .ic{font-size:18px} .ob .feat .f .t{font-size:13px;font-weight:700;margin-top:4px}
+  .ob .feat .f .s{font-size:11px;color:var(--muted)}
+  .ob .btn{max-width:360px}
+  /* toast */
+  #toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--surface2);
+    border:1px solid var(--border);color:var(--text);padding:11px 18px;border-radius:999px;font-size:13px;
+    box-shadow:var(--shadow);opacity:0;transition:opacity .25s;pointer-events:none;z-index:200;max-width:90%}
+  #toast.show{opacity:1}
+  .empty{text-align:center;color:var(--faint);font-size:13px;padding:26px 12px;line-height:1.6}
+  .empty .ic{font-size:30px;display:block;margin-bottom:8px;opacity:.7}
+  a{color:var(--emerald)}
+  .hint{font-size:11.5px;color:var(--faint);line-height:1.5;margin-top:6px}
+  .ok{color:var(--emerald)} .bad{color:#fca5a5}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div>
+      <h1>AL<span>O</span>S</h1>
+      <div class="wk" id="wklabel"></div>
+    </div>
+    <button class="ico" onclick="ALOS.go('settings')" title="설정">⚙︎</button>
+  </div>
+  <div id="view"></div>
+  <div class="nav" id="nav"></div>
+</div>
+<div id="toast"></div>
+<div id="obroot"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- storage ---------- */
+const LS = {
+  diary:'alos.diary.v1', steps:'alos.steps.v1', music:'alos.music.v1',
+  settings:'alos.settings.v1', onboarded:'alos.onboarded.v1', gcal:'alos.gcal.v1',
+  ghealth:'alos.ghealth.v1'
+};
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+
+const state = {
+  diary: load(LS.diary, {}),     // { 'YYYY-MM-DD': {text, tags:[], emo, ts} }
+  steps: load(LS.steps, {}),     // { 'YYYY-MM-DD': steps }
+  music: load(LS.music, {tracks:[], fetchedAt:null}), // tracks:[{date,artist,name,ts}]
+  settings: load(LS.settings, {sheetUrl:'', lastfmUser:'', lastfmKey:'', geminiKey:'', goal:8000, values:'', gcalClientId:'', sigA:50, sigB:50, sigC:50, sigD:50}),
+  tab: 'today', weekOffset: 0, lastSync: {steps:null, music:null}, insights: null
+};
+
+/* ---------- date utils (local tz, Monday-start) ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+function weekRange(offset){
+  const now=new Date(); now.setHours(0,0,0,0);
+  const dow=(now.getDay()+6)%7;            // Mon=0
+  const mon=new Date(now); mon.setDate(now.getDate()-dow+offset*7);
+  const days=[]; for(let i=0;i<7;i++){const x=new Date(mon);x.setDate(mon.getDate()+i);days.push(iso(x));}
+  return {start:days[0], end:days[6], days};
+}
+const todayISO=()=>iso(new Date());
+const DOW=['월','화','수','목','금','토','일'];
+function fmtK(d){const [y,m,da]=d.split('-');return `${parseInt(m)}월 ${parseInt(da)}일`;}
+
+/* ---------- helpers ---------- */
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200);}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const avg=a=>a.length?Math.round(sum(a)/a.length):0;
+const fmtMin=m=>{m=Math.round(m);const h=Math.floor(m/60),mm=m%60;return h?(mm?`${h}시간 ${mm}분`:`${h}시간`):`${mm}분`;};
+function fmtHour(h){ h=((h%24)+24)%24; if(h===0) return '자정'; if(h===12) return '정오';
+  if(h<6) return '새벽 '+h+'시'; if(h<12) return '오전 '+h+'시'; return '오후 '+(h-12)+'시'; }
+function peakWindow(hours){ // 시간별 히스토그램 → 피크 주변 연속 사용구간 {start,end,peak}
+  if(!hours) return null;
+  const a=[]; let tot=0,peak=0,pi=0;
+  for(let h=0;h<24;h++){ const v=+hours[h]||0; a[h]=v; tot+=v; if(v>peak){peak=v;pi=h;} }
+  if(tot<=0) return null;
+  const thr=peak*0.4; let s=pi,e=pi;           // 피크의 40% 이상인 인접 시간대로 좌우 확장
+  for(let k=0;k<23;k++){ const L=(s+23)%24,R=(e+1)%24, cL=a[L]>=thr, cR=a[R]>=thr;
+    if(!cL&&!cR) break; if(cR&&(!cL||a[R]>=a[L])) e=R; else s=L; }
+  return {start:s, end:(e+1)%24, peak:pi};
+}
+
+/* emotion tags: positive + negative */
+const TAGS_POS=['뿌듯','평온','집중','감사','설렘'];
+const TAGS_NEG=['지침','불안','짜증','외로움','무기력'];
+const NEG_SET=new Set(TAGS_NEG);
+/* 5단계 오늘의 기분 (아이폰 State of Mind 스타일 · 단일 선택) */
+const MOODS=[['우울함','#6366F1'],['보통','#64748B'],['기쁨','#10B981'],['행복함','#F59E0B'],['아주행복함','#EC4899']];
+const MOOD_COL=Object.fromEntries(MOODS);
+const MOOD_VAL={'우울함':0,'보통':35,'기쁨':70,'행복함':85,'아주행복함':100};
+const DISTRESS_KW=/힘들|지쳐|지친|지침|우울|불안|외로|번아웃|소진|버겁|무기력|못\s?자|잠\s?안|잠을\s?못|쉬고\s?싶/;
+const clp=(x,a,b)=>Math.max(a==null?0:a,Math.min(b==null?1:b,x));
+
+/* ---------- data: steps from Google Sheet published CSV ---------- */
+function parseCSV(text){
+  const lines=text.replace(/\r/g,'').split('\n').filter(l=>l.trim()!=='');
+  if(!lines.length) return [];
+  const head=lines[0].split(',').map(h=>h.trim().toLowerCase());
+  const di=head.findIndex(h=>h==='date'||h==='날짜');
+  const si=head.findIndex(h=>h==='steps'||h==='걸음수'||h==='step');
+  const ri=head.findIndex(h=>h==='recorded_at'||h==='timestamp');
+  const rows=[];
+  for(let i=1;i<lines.length;i++){
+    const c=lines[i].split(',');
+    const date=(di>=0?c[di]:c[0]||'').trim();
+    const steps=parseInt((si>=0?c[si]:c[1]||'').trim(),10);
+    if(!/^\d{4}-\d{2}-\d{2}/.test(date)||isNaN(steps)) continue;
+    rows.push({date:date.slice(0,10), steps, rec:(ri>=0?c[ri]:'')||String(i)});
+  }
+  return rows;
+}
+function ingestSteps(rows){
+  // latest row per date wins (by recorded_at order; rows already in sheet order so last wins)
+  const byDate={};
+  rows.forEach(r=>{byDate[r.date]=r.steps;});
+  Object.assign(state.steps, byDate);
+  save(LS.steps, state.steps);
+  state.lastSync.steps=Date.now();
+  return Object.keys(byDate).length;
+}
+async function syncSteps(){
+  const url=state.settings.sheetUrl.trim();
+  if(!url) throw new Error('시트 CSV URL이 설정되지 않았습니다');
+  const res=await fetch(url,{mode:'cors'});
+  if(!res.ok) throw new Error('시트 응답 오류 '+res.status);
+  const text=await res.text();
+  const rows=parseCSV(text);
+  if(!rows.length) throw new Error('CSV에서 date,steps 데이터를 찾지 못했습니다');
+  return ingestSteps(rows);
+}
+
+/* ---------- Google Health API 걸음수 자동연동 (Google OAuth GIS · 캘린더와 동일 클라이언트 ID) ---------- */
+function ghealthEnsureClient(){
+  const cid=(state.settings.gcalClientId||'').trim();
+  if(!cid||!gcalReady()) return null;
+  if(!ghealth.client||ghealth._cid!==cid){ ghealth._cid=cid;
+    ghealth.client=google.accounts.oauth2.initTokenClient({
+      client_id:cid, scope:'https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly',
+      include_granted_scopes:false,   // 캘린더 등 기존 스코프가 헬스 토큰에 섞이지 않게(Health API는 외부 스코프 거부)
+      callback:(resp)=>{ if(resp&&resp.access_token){ ghealth.token=resp.access_token;
+          ghealth.exp=Date.now()+((resp.expires_in||3600)*1000)-60000; ghealth.status='connected'; ghealth._silent=false;
+          ghealth.scopes=resp.scope||'';
+          save(LS.ghealth,{token:ghealth.token,exp:ghealth.exp,consented:true});
+          ghealthSyncSteps().then(n=>{ const sc=(ghealth.scopes||'?').replace(/https:\/\/www\.googleapis\.com\/auth\//g,'');
+            toast(ghealth.lastError?('오류 '+ghealth.lastError+' | scope: '+sc):('연결됨·걸음수 '+n+'일 | scope: '+sc)); render(); }); }
+        else { ghealth.status='error'; render(); } },
+      error_callback:()=>{ ghealth.status=ghealth._silent?'idle':'error'; ghealth._silent=false; render(); } });
+  }
+  return ghealth.client;
+}
+async function ghealthSyncSteps(){   // 최근 30일 일별 걸음수 → state.steps
+  if(!ghealth.token) return 0;
+  const start=new Date(); start.setDate(start.getDate()-29);
+  const end=new Date(); end.setDate(end.getDate()+1);   // range.end는 배타적(exclusive) → 오늘 포함하려 +1
+  const cd=d=>({date:{year:d.getFullYear(), month:d.getMonth()+1, day:d.getDate()}});   // CivilDateTime = {date:{y,m,d}}
+  const body={ range:{ start:cd(start), end:cd(end) }, windowSizeDays:1 };
+  try{
+    const res=await fetch('https://health.googleapis.com/v4/users/me/dataTypes/steps/dataPoints:dailyRollUp',
+      {method:'POST', headers:{Authorization:'Bearer '+ghealth.token,'Content-Type':'application/json'}, body:JSON.stringify(body)});
+    if(res.status===401){ ghealth.token=null; ghealth.exp=0; ghealth.status='idle'; save(LS.ghealth,{consented:true}); render(); return 0; }
+    if(!res.ok){ const ej=await res.json().catch(()=>({})); ghealth.lastError=res.status+((ej.error&&ej.error.message)?' · '+ej.error.message:''); return 0; }
+    ghealth.lastError=null;
+    const j=await res.json().catch(()=>({}));
+    const arr=j.rollupDataPoints||j.rollUpDataPoints||[]; const byDate={};
+    arr.forEach(p=>{ let c=p.civilStartTime||p.civilEndTime||p.startTime; if(c&&c.date) c=c.date; if(!c||!c.year) return;
+      const dk=c.year+'-'+String(c.month||1).padStart(2,'0')+'-'+String(c.day||1).padStart(2,'0');
+      const s=p.steps||{}; const v=s.count_sum!=null?s.count_sum:(s.countSum!=null?s.countSum:s.count);
+      const n=parseInt(v,10); if(!isNaN(n)&&n>0) byDate[dk]=n; });  // 0은 덮어쓰지 않음
+    Object.assign(state.steps, byDate); save(LS.steps, state.steps);
+    state.lastSync.steps=Date.now(); ghealth.status='connected';
+    return Object.keys(byDate).length;
+  }catch(e){ return 0; }
+}
+function ghealthRestore(){   // 새로고침 후 토큰 복원 / 만료 시 무팝업 갱신(캘린더와 동일 패턴)
+  const sv=load(LS.ghealth,null); if(!sv) return;
+  if(sv.token && sv.exp>Date.now()){ ghealth.token=sv.token; ghealth.exp=sv.exp; ghealth.status='connected'; ghealthSyncSteps().then(render); }
+  else if(sv.consented && (state.settings.gcalClientId||'').trim()){ ghealth._silent=true; ghealth.status='connecting';
+    loadGIS(()=>{ const c=ghealthEnsureClient(); if(c){ c.requestAccessToken({prompt:'none'}); } else { ghealth._silent=false; ghealth.status='idle'; render(); } }); }
+}
+
+/* ---------- data: music from Last.fm ---------- */
+async function syncMusic(){
+  const u=state.settings.lastfmUser.trim(), k=state.settings.lastfmKey.trim();
+  if(!u||!k) throw new Error('Last.fm 사용자명/API 키가 설정되지 않았습니다');
+  const wk=weekRange(state.weekOffset);
+  const from=Math.floor(new Date(wk.start+'T00:00:00').getTime()/1000);
+  const to=Math.floor(new Date(wk.end+'T23:59:59').getTime()/1000);
+  const base='https://ws.audioscrobbler.com/2.0/';
+  let page=1, all=[], total=Infinity;
+  while(all.length<total && page<=5){
+    const q=`${base}?method=user.getrecenttracks&user=${encodeURIComponent(u)}&api_key=${encodeURIComponent(k)}`+
+            `&from=${from}&to=${to}&limit=200&page=${page}&format=json`;
+    const res=await fetch(q); if(!res.ok) throw new Error('Last.fm 오류 '+res.status);
+    const j=await res.json();
+    if(j.error) throw new Error('Last.fm: '+(j.message||j.error));
+    const rt=j.recenttracks||{}; const arr=[].concat(rt.track||[]);
+    const attr=rt['@attr']||{}; total=parseInt(attr.total||'0',10)||arr.length;
+    arr.forEach(t=>{ if(t['@attr']&&t['@attr'].nowplaying) return;
+      const ts=t.date?parseInt(t.date.uts,10)*1000:null; if(!ts) return;
+      all.push({date:iso(new Date(ts)), artist:(t.artist&&(t.artist['#text']||t.artist.name))||'?',
+                name:t.name||'?', ts});
+    });
+    if(arr.length<200) break; page++;
+  }
+  state.music={tracks:all, fetchedAt:Date.now(), weekStart:wk.start};
+  save(LS.music, state.music);
+  state.lastSync.music=Date.now();
+  return all.length;
+}
+
+/* ---------- aggregation for selected week ---------- */
+function weekData(offset){
+  const wk=weekRange(offset);
+  const steps=wk.days.map(d=>({date:d, steps:state.steps[d]??null}));
+  const stepVals=steps.filter(s=>s.steps!=null).map(s=>s.steps);
+  const diary=wk.days.map(d=>({date:d, e:state.diary[d]||null})).filter(x=>x.e);
+  // music for the week
+  const inWeek=(state.music.tracks||[]).filter(t=>t.date>=wk.start && t.date<=wk.end);
+  const dailyMusic=wk.days.map(d=>inWeek.filter(t=>t.date===d).length);
+  const artistCount={},trackCount={};
+  inWeek.forEach(t=>{artistCount[t.artist]=(artistCount[t.artist]||0)+1;
+    const key=t.artist+' – '+t.name; trackCount[key]=(trackCount[key]||0)+1;});
+  const topArtists=Object.entries(artistCount).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const topTracks=Object.entries(trackCount).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  return {wk, steps, stepVals, stepAvg:avg(stepVals), stepTotal:sum(stepVals),
+    diary, music:{total:inWeek.length, daily:dailyMusic, topArtists, topTracks,
+      uniqueArtists:Object.keys(artistCount).length}};
+}
+
+/* ---------- recommendation engine (free, heuristic) ---------- */
+function recommendations(offset){
+  const w=weekData(offset), prev=weekData(offset-1);
+  const recs=[], goal=state.settings.goal||8000;
+
+  // --- steps ---
+  if(w.stepVals.length){
+    const weekday=[],weekend=[];
+    w.steps.forEach((s,i)=>{ if(s.steps==null)return; (i>=5?weekend:weekday).push(s.steps); });
+    if(w.stepAvg < goal*0.75){
+      recs.push({p:9, t:'활동량을 끌어올릴 한 주', emo:'🚶',
+        why:`이번 주 하루 평균 ${w.stepAvg.toLocaleString()}걸음으로 목표 ${goal.toLocaleString()}걸음에 못 미쳤어요.`,
+        act:'이번 주 평일 오전에 15분 산책 블록을 3회 미리 캘린더에 넣기'});
+    }
+    if(weekday.length&&weekend.length&&avg(weekday)<avg(weekend)*0.7){
+      recs.push({p:6, t:'근무일 움직임 보강', emo:'🪑',
+        why:`근무일 평균 ${avg(weekday).toLocaleString()}걸음 vs 주말 ${avg(weekend).toLocaleString()}걸음 — 평일에 앉아있는 시간이 길어요.`,
+        act:'이번 주 근무일 점심 직후 10분 걷기를 알람으로 고정'});
+    }
+    if(prev.stepVals.length){
+      const diff=w.stepAvg-prev.stepAvg;
+      if(diff<=-1500) recs.push({p:7, t:'걸음수 하락 반등', emo:'📉',
+        why:`지난주 평균 ${prev.stepAvg.toLocaleString()} → 이번주 ${w.stepAvg.toLocaleString()}걸음으로 줄었어요.`,
+        act:'이번 주는 가장 활동량 낮았던 요일 하나만 골라 저녁 산책 1회 추가'});
+      else if(diff>=1500) recs.push({p:3, t:'좋은 흐름 유지', emo:'📈',
+        why:`지난주보다 하루 평균 ${diff.toLocaleString()}걸음 늘었어요. 흐름이 좋습니다.`,
+        act:'잘 됐던 요일·시간대를 이번 주에도 같은 자리에 그대로 유지하기'});
+    }
+  }
+
+  // --- diary ---
+  const entries=w.diary.map(x=>x.e);
+  const allTags=[].concat(...entries.map(e=>e.tags||[]));
+  const negCnt=allTags.filter(t=>NEG_SET.has(t)).length;
+  const posCnt=allTags.length-negCnt;
+  if(entries.length){
+    if(negCnt>=3 && negCnt>=posCnt){
+      const topNeg=mode(allTags.filter(t=>NEG_SET.has(t)));
+      recs.push({p:8, t:'회복이 필요한 한 주', emo:'🌙',
+        why:`일기에 '${topNeg}' 등 지치는 감정이 ${negCnt}회 기록됐어요. 무리한 한 주였을 수 있어요.`,
+        act:'이번 주 저녁 루틴에 회복 활동(산책·독서·스트레칭) 1개를 고정 시간으로 넣기'});
+    }
+    if(posCnt>=3 && posCnt>negCnt){
+      const topPos=mode(allTags.filter(t=>!NEG_SET.has(t)));
+      recs.push({p:4, t:'잘 된 것 이어가기', emo:'✨',
+        why:`'${topPos}' 같은 긍정 감정이 ${posCnt}회 있었어요. 무엇이 그렇게 만들었는지 단서가 있어요.`,
+        act:`이번 주: '${topPos}'을 느낀 활동 하나를 의도적으로 한 번 더 배치`});
+    }
+  }
+  if(entries.length<=2){
+    recs.push({p:5, t:'기록을 조금만 더', emo:'📝',
+      why:`이번 주 일기가 ${entries.length}일치예요. 추천의 정확도는 기록량에 비례해요.`,
+      act:'취침 전 "오늘 한 줄 + 감정 태그"만 남기기 (30초면 충분)'});
+  }
+
+  // --- cross signal: low steps + negative mood ---
+  if(w.stepVals.length && w.stepAvg<goal*0.8 && negCnt>=2){
+    recs.push({p:10, t:'몸을 먼저 움직여 기분 풀기', emo:'☀️',
+      why:`활동량이 낮은 주에 지치는 감정이 겹쳤어요. 몸의 리듬과 감정은 같이 움직이는 경우가 많아요.`,
+      act:'이번 주 가장 가라앉는 시간대 직전에 10분 햇빛 산책을 미리 배치'});
+  }
+
+  // --- music ---
+  if(w.music.total){
+    if(prev.music.total && w.music.total>=prev.music.total*1.6){
+      recs.push({p:4, t:'음악이 늘어난 한 주', emo:'🎧',
+        why:`청취가 지난주 ${prev.music.total}곡 → 이번주 ${w.music.total}곡으로 늘었어요. 몰입 혹은 감정 조율의 신호일 수 있어요.`,
+        act:'이번 주: 집중에 도움 된 플레이리스트는 작업 시작 루틴에 묶어두기'});
+    }
+  }
+
+  if(!recs.length){
+    recs.push({p:1, t:'데이터를 모으는 중', emo:'🌱',
+      why:'아직 분석할 데이터가 충분하지 않아요. 일기·걸음수·음악이 쌓이면 이번 주 추천이 구체화됩니다.',
+      act:'설정에서 걸음수(Sheet)·음악(Last.fm)을 연결하고, 일기를 며칠 기록해보기'});
+  }
+  return recs.sort((a,b)=>b.p-a.p).slice(0,4);
+}
+function mode(arr){const m={};let best=arr[0],bc=0;arr.forEach(x=>{m[x]=(m[x]||0)+1;if(m[x]>bc){bc=m[x];best=x;}});return best;}
+
+/* ---------- SVG charts ---------- */
+function ring(value,goal){
+  const r=52,c=2*Math.PI*r,pct=Math.min(1,value/goal),off=c*(1-pct);
+  return `<svg width="124" height="124" viewBox="0 0 124 124">
+    <circle cx="62" cy="62" r="${r}" fill="none" stroke="#222838" stroke-width="11"/>
+    <circle cx="62" cy="62" r="${r}" fill="none" stroke="url(#g)" stroke-width="11"
+      stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"
+      transform="rotate(-90 62 62)"/>
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10B981"/><stop offset="1" stop-color="#8B7CF6"/>
+    </linearGradient></defs></svg>`;
+}
+function barChart(values,labels,opts){
+  opts=opts||{}; const max=Math.max(1,...values.filter(v=>v!=null));
+  const ti=opts.todayIdx;
+  return `<div class="bars">`+values.map((v,i)=>{
+    const h=v==null?0:Math.round((v/max)*100);
+    const cls='bar'+(opts.violet?' vi':'')+(i===ti?' today':'');
+    return `<div class="${cls}"><div class="col" style="height:${h}%"></div>
+      <div class="v">${v==null?'·':(opts.fmt?opts.fmt(v):v)}</div>
+      <div class="d">${labels[i]}</div></div>`;
+  }).join('')+`</div>`;
+}
+
+/* ---------- views ---------- */
+function relTime(ts){ if(!ts) return '동기화 안 됨';
+  const m=Math.round((Date.now()-ts)/60000);
+  if(m<1)return '방금'; if(m<60)return m+'분 전'; const h=Math.round(m/60);
+  if(h<24)return h+'시간 전'; return Math.round(h/24)+'일 전';}
+
+function latestStepOffset(){ for(let o=0;o>=-12;o--){ if(weekData(o).stepVals.length) return o; } return 0; }
+
+/* ===== 휴식/회복 모듈 (인지행동심리학 기반 · 결정론적 우리 로직) =====
+   행동활성화(위축)·수면자극통제(야간)·반추(수동소비)·정서조절(음악) 4축을
+   precompute된 recovery_signals에서 받고, 일기(정서)를 '게이트'로 곱한다.        */
+function parseJournalEntry(html){            // Apple Journal 내보내기 .html → {date,text,mood,tags}
+  let doc; try{ doc=new DOMParser().parseFromString(html,'text/html'); }catch(e){ return null; }
+  const head=((doc.querySelector('.pageHeader')||{}).textContent)||'';
+  const m=head.match(/(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일/); if(!m) return null;
+  const date=m[1]+'-'+pad(m[2])+'-'+pad(m[3]);
+  const parts=[...doc.querySelectorAll('span.s2')].map(s=>(s.textContent||'').replace(/ /g,' ').trim()).filter(Boolean);
+  const text=parts.join('\n').trim(); if(!text) return null;
+  const somEl=doc.querySelector('.assetType_stateOfMind .gridItemOverlayHeader');
+  const som=somEl?somEl.textContent.trim():''; let mood='';
+  if(som){ const pos=/감사|안도|기쁨|행복|즐거|평온|만족|설렘|희망|보람/.test(som);
+           const neg=/압박|좌절|불안|슬픔|분노|짜증|외로|무기력|두려|우울|스트레스|지침|불만/.test(som);
+           mood = neg&&!pos?'우울함' : pos&&!neg?'기쁨' : '보통'; }
+  const tags=[]; TAGS_POS.concat(TAGS_NEG).forEach(t=>{ if(text.includes(t)&&!tags.includes(t)) tags.push(t); });
+  return {date, text, mood, tags};
+}
+function diaryGate(){
+  const recent=Object.keys(state.diary).sort().reverse().slice(0,7).map(k=>state.diary[k]);
+  if(!recent.length) return {present:false, distress:0, mult:0.45, neg:0, moodAvg:null, kw:false};
+  const moodVals=recent.map(e=>MOOD_VAL[e&&e.mood]).filter(v=>v!=null);
+  const moodAvg=moodVals.length?Math.round(moodVals.reduce((a,b)=>a+b,0)/moodVals.length):null;
+  const tags=[].concat(...recent.map(e=>e.tags||[]));
+  const neg=tags.filter(t=>NEG_SET.has(t)).length;
+  const kw=recent.some(e=>DISTRESS_KW.test(e&&e.text||''));
+  const parts=[];
+  if(moodAvg!=null) parts.push(100-moodAvg);          // 기분 낮을수록 distress↑
+  parts.push(Math.round(clp(neg/4)*100));             // 부정태그 4회+ → 100
+  if(kw) parts.push(100);                              // 힘듦 키워드
+  const distress=Math.round(parts.reduce((a,b)=>a+b,0)/parts.length);
+  return {present:true, distress, mult:clp(0.2+0.8*(distress/100),0.2,1), neg, moodAvg, kw};
+}
+function computeRecovery(){
+  const ins=state.insights; let rs=ins&&ins.recovery_signals, fb=false;
+  if(!rs){                                   // 배포판(insights.json 없음): 4축을 설정의 '주간 신호'로 받음
+    const S=state.settings, n=(v,d)=>{ const x=parseInt(v,10); return isNaN(x)?d:Math.max(0,Math.min(100,x)); };
+    rs={ withdrawal:{score:n(S.sigA,50)}, night:{score:n(S.sigB,50)}, passive:{score:n(S.sigC,50)},
+         music_affect:{score:n(S.sigD,50)}, weights:{A:.35,B:.30,C:.25,D:.10} }; fb=true;
+  }
+  const g=diaryGate();
+  const goal=state.settings.goal||8000, w=weekData(latestStepOffset());
+  let A=rs.withdrawal.score, stepNote='';
+  if(w.stepVals.length){ const ss=Math.round(clp((goal-w.stepAvg)/goal)*100); A=Math.round(0.6*A+0.4*ss);
+    if(w.stepAvg<goal*0.8) stepNote=`, 걸음도 평균 ${w.stepAvg.toLocaleString()}로 낮고`; }
+  const B=rs.night.score, C=rs.passive.score, D=rs.music_affect.score;
+  let W=rs.weights||{A:.35,B:.30,C:.25,D:.10};
+  W={A:W.A,B:W.B,C:W.C*0.5,D:W.D};                          // C(수동소비)는 현대 근거 약함 → 가중치 절반(Orben&Przybylski 2019)
+  const _ws=W.A+W.B+W.C+W.D; W={A:W.A/_ws,B:W.B/_ws,C:W.C/_ws,D:W.D/_ws};
+  const behavioral=Math.round(W.A*A+W.B*B+W.C*C+W.D*D);
+  const need=Math.round(g.mult*behavioral);
+  let label= need>=55?'회복이 필요해요': need>=38?'주의가 필요해요': need>=20?'대체로 균형':'안정적';
+  if(behavioral>=55 && need<38) label='주의가 필요해요';     // 행동 바닥: 객관 신호 높으면 일기 없어도 최소 '주의'
+  // 줄일 것 = 행동 끊기 축(수동소비/야간) 중 점수 높은 쪽
+  const cut=(C>=B)?'passive':'night';
+  const reduce= fb
+    ? (cut==='passive'
+        ? '늦은 시간의 쇼츠·숏폼 같은 수동 소비. 수동 소비는 회복이 아니라 회피·반추에 가까워요 — 총량을 줄이는 게 핵심이에요.'
+        : '밤 늦은 시간의 스크린 사용이 수면을 밀고 있어요(취침지연). 취침 1시간 전엔 화면을 내려놓아 보세요.')
+    : (cut==='passive'
+        ? `늦은 시간 쇼츠·숏폼. 최근 시청의 ${rs.passive.shorts_pct}%가 쇼츠고 엔터테인먼트가 생산성의 ${rs.passive.ent_prod_ratio}배예요. 수동 소비는 회복이 아니라 회피·반추에 가까워요.`
+        : `밤 ${rs.night.peak_hour}시 이후 스크린. 미디어 사용이 밤 22~04시에 ${rs.night.yt_late_pct}% 몰려 수면을 밀고 있어요(취침지연).`);
+  const hw= rs.withdrawal.home_work_ratio!=null ? Math.round(rs.withdrawal.home_work_ratio*100) : null;
+  const manage= fb
+    ? '활동 반경이 집·회사에만 묶이면 즐거운 자극(긍정 강화)이 줄어드는 패턴이에요(행동활성화). 새 장소나 원래 가던 곳으로 반경을 조금씩 넓혀보세요.'
+    : `활동 반경. 최근 2주 체류의 ${hw}%가 집·회사에 묶여 있어요${stepNote}. 위축이 길어지면 즐거운 자극(긍정 강화)이 줄어드는 패턴이라(행동활성화) 추세로 관리해야 해요.`;
+  // 추천 = 결손 축 순으로 행동활성화 활동
+  const pool=[];
+  if(B>=45) pool.push({s:B,t:'자기 전 1시간은 폰 대신 독서 20분 + 같은 시간에 잠자리(취침 루틴 고정)'});
+  if(C>=45) pool.push({s:C,t:'쇼츠 대신 긴 영상 1개나 책 1챕터로 "느린 도파민" 채우기'});
+  if(A>=40) pool.push({s:A,t:'퇴근길 한 정거장 걸어 새 장소 1곳 / 주말엔 헬스·교회 등 원래 가던 곳 1회 복귀'});
+  pool.push({s:10,t:'10분 햇빛 산책 — 동기는 행동 뒤에 따라옵니다(BA)'});
+  const recommend=pool.sort((a,b)=>b.s-a.s).slice(0,3).map(x=>x.t);
+  // 맵스 stale
+  let stale=null; if(rs.maps_end){ stale=Math.round((Date.now()-new Date(rs.maps_end+'T00:00:00').getTime())/86400000); }
+  return {need, label, gate:g, behavioral, axes:{A,B,C,D}, reduce, manage, recommend, stale, maps_end:rs.maps_end};
+}
+function aiNarrationHTML(text){
+  return `<div class="rec" style="margin:0;border-color:var(--violet)">
+    <div class="muted" style="font-size:11px;font-weight:800;letter-spacing:.3px">🤖 AI 코치 (우리 분석을 다정하게 재서술)</div>
+    <p class="why" style="color:var(--text);margin-top:6px;line-height:1.6">${esc(text).replace(/\n/g,'<br>')}</p></div>`;
+}
+
+/* ===== Google Calendar (앱 직접 OAuth · GIS 토큰 플로우 · 읽기+쓰기) ===== */
+function gcalReady(){ return typeof google!=='undefined' && google.accounts && google.accounts.oauth2; }
+function loadGIS(cb){
+  if(gcalReady()) return cb();
+  if(!document.getElementById('gis-lib')){ const s=document.createElement('script');
+    s.id='gis-lib'; s.src='https://accounts.google.com/gsi/client'; s.async=true; s.defer=true; document.head.appendChild(s); }
+  const t=setInterval(()=>{ if(gcalReady()){ clearInterval(t); cb(); } },200);
+  setTimeout(()=>clearInterval(t),8000);
+}
+function gcalEnsureClient(){
+  const cid=(state.settings.gcalClientId||'').trim();
+  if(!cid||!gcalReady()) return null;
+  if(!gcal.tokenClient||gcal._cid!==cid){ gcal._cid=cid;
+    gcal.tokenClient=google.accounts.oauth2.initTokenClient({
+      client_id:cid, scope:'https://www.googleapis.com/auth/calendar.events',
+      callback:(resp)=>{ if(resp&&resp.access_token){ gcal.token=resp.access_token;
+          gcal.exp=Date.now()+((resp.expires_in||3600)*1000)-60000; gcal.status='connected'; gcal._silent=false;
+          save(LS.gcal,{token:gcal.token,exp:gcal.exp,consented:true}); gcalScheduleRefresh(); gcalFetchEvents(); }
+        else { gcal.status='error'; render(); } },
+      error_callback:()=>{ // 조용한 갱신 실패 → 연결 버튼만 보여주고, 명시적 시도 실패 → 오류 표시
+        gcal.status=gcal._silent?'idle':'error'; gcal._silent=false; render(); } });
+  }
+  return gcal.tokenClient;
+}
+async function gcalFetchEvents(){
+  if(!gcal.token) return;
+  const wk=weekRange(0);
+  const start=new Date(wk.start+'T00:00:00');
+  const end=new Date(wk.end+'T23:59:59');
+  const url='https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin='+
+    encodeURIComponent(start.toISOString())+'&timeMax='+encodeURIComponent(end.toISOString())+
+    '&singleEvents=true&orderBy=startTime&maxResults=100';
+  try{ const res=await fetch(url,{headers:{Authorization:'Bearer '+gcal.token}});
+    if(res.status===401){ gcal.token=null; gcal.exp=0; save(LS.gcal,{consented:true});
+      gcal.status='connecting'; render();                       // 만료 → 바로 포기 말고 무팝업 갱신부터
+      gcalSilentRefresh(()=>{ gcal.status='idle'; render(); }); return; }
+    const j=await res.json();
+    gcal.events=(j.items||[]).map(e=>{ const allDay=!!(e.start&&e.start.date&&!e.start.dateTime);
+      const sr=e.start&&(e.start.dateTime||e.start.date);
+      return {id:e.id, title:e.summary||'(제목 없음)', start:sr, allDay, dayKey:allDay?(sr||'').slice(0,10):iso(new Date(sr))}; });
+    gcal.status='connected'; render();
+  }catch(e){ gcal.status='error'; render(); }
+}
+function gcalTodayEvents(){ if(!gcal.events) return null; const t=todayISO();
+  return gcal.events.filter(e=>e.dayKey===t); }
+function gcalEventTime(e){ if(e.allDay) return '종일'; const d=new Date(e.start); return pad(d.getHours())+':'+pad(d.getMinutes()); }
+let gcalRefreshTimer=null;
+function gcalScheduleRefresh(){ // 만료 2분 전 자동 무팝업 갱신(탭 열어둔 채 1시간 넘겨도 안 끊기게)
+  if(gcalRefreshTimer){ clearTimeout(gcalRefreshTimer); gcalRefreshTimer=null; }
+  if(!gcal.exp) return;
+  const ms=Math.max(gcal.exp-Date.now()-120000, 1000);
+  gcalRefreshTimer=setTimeout(()=>{ const s=load(LS.gcal,null); if(s&&s.consented) gcalSilentRefresh(); }, ms);
+}
+function gcalSilentRefresh(onFail){ // 팝업 없이 토큰 갱신 시도(prompt:'none'). 실패 시 onFail/연결 버튼
+  const cid=(state.settings.gcalClientId||'').trim(), saved=load(LS.gcal,null);
+  if(!cid || !(saved&&saved.consented)){ if(onFail) onFail(); return; }
+  gcal._silent=true;
+  loadGIS(()=>{ const c=gcalEnsureClient();
+    if(c){ c.requestAccessToken({prompt:'none'}); }
+    else { gcal._silent=false; if(onFail) onFail(); } });
+}
+function gcalRestore(){ // 새로고침 후 저장된 토큰으로 자동 재연결
+  const saved=load(LS.gcal,null); if(!saved) return;
+  if(saved.token && saved.exp && saved.exp>Date.now()){
+    gcal.token=saved.token; gcal.exp=saved.exp; gcal.status='connected'; gcalScheduleRefresh(); gcalFetchEvents();
+  } else if(saved.consented && (state.settings.gcalClientId||'').trim()){
+    // 토큰 만료 + 이전 동의 → 팝업 없이 조용히 갱신(prompt:'none'=UI 절대 안 띄움, 실패하면 연결 버튼)
+    gcal.status='connecting'; render(); gcalSilentRefresh(()=>{ gcal.status='idle'; render(); });
+  }
+}
+function gcalWeekCard(){
+  const cid=(state.settings.gcalClientId||'').trim();
+  let body;
+  if(gcal.status==='connected'){
+    const wk=weekRange(0), today=todayISO(), total=(gcal.events||[]).length;
+    const rows=wk.days.map((d,i)=>{
+      const evs=(gcal.events||[]).filter(e=>e.dayKey===d);
+      const da=parseInt(d.split('-')[2],10), isT=d===today;
+      const dowCol=isT?'var(--violet)':(i===6?'#fca5a5':i===5?'#93b4f5':'var(--muted)');
+      const cells=evs.length
+        ? evs.map(e=>`<div class="evchip"${e.allDay?' style="border-left-color:var(--emerald)"':''}><span class="evt">${gcalEventTime(e)}</span><span class="evtt">${esc(e.title)}</span></div>`).join('')
+        : `<div class="none">–</div>`;
+      return `<div class="wkday${isT?' today':''}">
+        <div class="wkd"><span class="dow" style="color:${dowCol}">${DOW[i]}</span><span class="dnum">${da}</span></div>
+        <div class="wkev">${cells}</div></div>`;
+    }).join('');
+    body=`<div class="wkcal">${rows}</div><div class="hint">이번 주 ${total}개 일정 · 추천 활동은 아래에서 ＋📅로 추가</div>`;
+  } else if(gcal.status==='connecting'){ body=`<div class="hint">구글 연결 중…</div>`; }
+  else if(cid){ body=`<button class="btn" onclick="ALOS.gcalConnect()">📅 Google 캘린더 연결</button>
+      <div class="hint">연결하면 이번 주 일정 표시 + 추천 활동을 캘린더에 바로 넣을 수 있어요.</div>`; }
+  else { body=`<div class="empty"><span class="ic">📅</span>설정에서 Google Calendar를 연동하면<br>이번 주 일정이 여기 표시돼요.</div>`; }
+  return `<div class="card"><h2>이번 주 일정</h2>${body}</div>`;
+}
+
+function computeActivityRec(){
+  const ins=state.insights;
+  const recent=Object.keys(state.diary).sort().reverse().slice(0,7).map(d=>state.diary[d]);
+  const tags=[].concat(...recent.map(e=>e.tags||[]));
+  const neg=tags.filter(t=>NEG_SET.has(t)).length;
+  const yt=ins&&ins.youtube;
+  const shortsPct=yt&&(yt.recent6w?yt.recent6w.shorts_pct:(yt.last_week&&yt.last_week.shorts_pct))||0;
+  const lw=yt&&yt.last_week, cats=lw&&(lw.categories_accurate||lw.categories||[]);
+  const topCat=cats&&cats[0]&&cats[0][0];
+  const S=ins&&ins.screentime&&ins.screentime.screen_time;
+  const entMin=S?((S.categories.find(c=>/엔터/.test(c.name))||{}).min||0):0;
+  const prodMin=S?((S.categories.find(c=>/생산|금융/.test(c.name))||{}).min||0):0;
+  const topApp=S&&S.top_apps&&S.top_apps[0];
+  const entHeavy=entMin&&prodMin&&entMin>=prodMin*2;
+  if(shortsPct>=70||entHeavy){
+    const bits=[];
+    if(shortsPct>=70) bits.push(`최근 시청의 ${shortsPct}%가 쇼츠${topCat?` (${topCat} 위주)`:''}`);
+    if(entHeavy) bits.push(`지난주 엔터테인먼트 ${fmtMin(entMin)}, 생산성의 ${(entMin/prodMin).toFixed(1)}배${topApp?`이고 ${esc(topApp.name)} 단독 ${fmtMin(topApp.min)}`:''}`);
+    return {emo:'🧠',title:'도파민 디톡스가 필요해요',
+      why:`${bits.join(' · ')}. 짧고 자극적인 콘텐츠 폭식은 주의력과 정서 조절을 갉아먹는 신호로 알려져 있어요${neg>=2?`, 일기에도 지친 감정이 ${neg}회 보이고요`:''}.`,
+      act:'오늘: 폰 없이 20분 산책 + 잠들기 1시간 전 쇼츠/유튜브 끄기. 대신 긴 영상이나 책 1개로 "느린 도파민" 채우기.'};
+  }
+  if(neg>=2) return {emo:'🌿',title:'회복 모드를 추천해요',
+    why:`최근 일기에 지친 감정이 ${neg}회 보여요. 무리한 시기일 수 있어요.`,
+    act:'오늘: 강도 낮은 활동(가벼운 산책·스트레칭)으로 몸부터 풀고, 자기 전 감정 한 줄 일기로 마무리.'};
+  return {emo:'☀️',title:'흐름이 괜찮아요',
+    why:'최근 데이터에 큰 경고 신호는 없어요. 좋은 컨디션을 유지할 타이밍.',
+    act:'오늘: 잘 되던 루틴 하나를 그대로 반복하고, 새로운 자극 1개만 가볍게 추가해보기.'};
+}
+function viewToday(){
+  const goal=state.settings.goal||8000;
+  const today=todayISO();
+  const wNow=weekData(state.weekOffset);
+  const useLatest=state.weekOffset===0 && wNow.stepVals.length===0;
+  const sw=useLatest?weekData(latestStepOffset()):wNow;
+  // 대표 걸음수: 오늘 값이 있으면 오늘, 없으면 가장 최근 기록일
+  let numDate=null,numVal=0;
+  if(sw.wk.days.includes(today)&&state.steps[today]!=null){numDate=today;numVal=state.steps[today];}
+  else{const ds=sw.wk.days.filter(d=>state.steps[d]!=null);numDate=ds.length?ds[ds.length-1]:null;numVal=numDate?state.steps[numDate]:0;}
+  const tIdx=numDate?sw.wk.days.indexOf(numDate):-1;
+  const isToday=numDate===today;
+  return `
+  <div class="card">
+    <h2>걸음수</h2>
+    <div class="ringwrap">
+      <div class="ring">${ring(numVal,goal)}
+        <div class="lbl"><div class="n">${numVal.toLocaleString()}</div><div class="u">/ ${goal.toLocaleString()}</div></div>
+      </div>
+      <div>
+        <div class="muted" style="font-size:12px">${isToday?'오늘 기록':(numDate?fmtK(numDate)+' (최근 기록)':'기록 없음')}</div>
+        <div class="big" style="font-size:30px">${numVal.toLocaleString()}<span class="muted" style="font-size:13px"> 걸음</span></div>
+        <div class="sub">${sw.stepVals.length?('주 평균 '+sw.stepAvg.toLocaleString()+' · '+sw.stepVals.length+'일 기록'):'걸음수 데이터 없음'}</div>
+        <div class="hint">${useLatest?'이번 주 데이터가 없어 가장 최근 기록을 표시합니다':'걸음수 동기화: '+relTime(state.lastSync.steps)}</div>
+      </div>
+    </div>
+    ${barChart(sw.steps.map(s=>s.steps), sw.wk.days.map((d,i)=>DOW[i]), {todayIdx:tIdx, fmt:v=>v>=1000?(v/1000).toFixed(1)+'k':v})}
+  </div>
+
+  ${gcalWeekCard()}
+
+  <div class="card" style="border-color:var(--emerald)">
+    <h2>오늘의 추천 · 휴식/회복</h2>
+    ${(()=>{const r=computeRecovery();
+      if(!r){const a=computeActivityRec();return `<div class="rec" style="margin:0">
+        <h3>${a.emo} ${esc(a.title)}</h3><p class="why">${esc(a.why)}</p><div class="act">${esc(a.act)}</div></div>
+        <div class="hint">최근 유튜브 시청 패턴 + 일기 감정 기반 심리 분석.</div>`;}
+      const col=r.need>=55?'var(--danger)':(r.need>=38||r.behavioral>=55)?'var(--warn)':'var(--emerald)';
+      const full=r.need>=38||r.behavioral>=55;
+      const hasKey=!!(state.settings.geminiKey||'').trim();
+      gcalRecs=r.recommend||[];      return `
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <div style="font-size:15px;font-weight:800;color:${col};white-space:nowrap">${esc(r.label)}</div>
+        <div style="flex:1;height:8px;background:var(--surface2);border-radius:5px;overflow:hidden">
+          <div style="height:100%;width:${r.need}%;background:${col};transition:width .4s"></div></div>
+        <div class="muted" style="font-size:11px;white-space:nowrap">회복필요 ${r.need} <span class="faint">(행동 ${r.behavioral})</span></div>
+      </div>
+      ${full?`
+        <div class="rec" style="margin:0 0 8px">
+          <div class="muted" style="font-size:11px;font-weight:800;letter-spacing:.3px">⛔ 지금 줄일 것</div>
+          <div style="font-size:13.5px;line-height:1.55;margin-top:4px">${esc(r.reduce)}</div></div>
+        <div class="rec" style="margin:0 0 8px">
+          <div class="muted" style="font-size:11px;font-weight:800;letter-spacing:.3px">🔧 관리할 것</div>
+          <div style="font-size:13.5px;line-height:1.55;margin-top:4px">${esc(r.manage)}</div></div>
+        <div class="rec" style="margin:0">
+          <div class="muted" style="font-size:11px;font-weight:800;letter-spacing:.3px">🌿 오늘 추천</div>
+          ${r.recommend.map((x,i)=>`<div style="display:flex;gap:8px;align-items:flex-start;margin-top:6px">
+            <div class="act" style="flex:1;margin:0">${esc(x)}</div>
+            <button class="addcal" onclick="ALOS.gcalAddEvent(${i})" title="캘린더에 추가">＋📅</button></div>`).join('')}</div>
+      `:`
+        <div class="rec" style="margin:0"><p class="why">지금은 큰 경고 신호가 없어요. 잘 되던 리듬을 유지할 타이밍.</p>
+          ${r.recommend.slice(0,1).map(x=>`<div class="act">${esc(x)}</div>`).join('')}</div>
+      `}      <button class="btn vi" style="margin-top:10px" ${hasKey?'':'disabled'} onclick="ALOS.aiRecovery()">${hasKey?'이번주 추천 내용':'이번주 추천 내용 (설정에서 Gemini 키 입력)'}</button>
+      <div id="reco_ai" style="margin-top:10px">${recoveryAI&&recoveryAI.date===todayISO()?aiNarrationHTML(recoveryAI.text):''}</div>`;})()}
+  </div>
+
+  <div class="card">
+    <h2>오늘 · 미디어 한눈에</h2>
+    ${(()=>{const ins=state.insights;
+      if(!ins) return `<div class="empty"><span class="ic">📊</span>미디어 데이터를 불러오는 중…<br>(앱을 서버로 띄우면 표시돼요)</div>`;
+      const yt=ins.youtube;
+      const sp=yt&&yt.recent6w&&yt.recent6w.shorts_pct;
+      const tc=yt&&yt.overall&&yt.overall.top_channels&&yt.overall.top_channels.filter(c=>c[0]!=='?')[0];
+      const ta=ins.music&&ins.music.general&&ins.music.general.top_artists&&ins.music.general.top_artists[0];
+      const topTrk=weekData(state.weekOffset).music.topTracks[0];   // 최근 주 라이브 Last.fm 최다곡
+      const S=ins.screentime&&ins.screentime.screen_time, apps=(S&&S.top_apps)||[];
+      const pw=peakWindow(yt&&yt.overall&&yt.overall.hours);
+      const peakRange=pw?fmtHour(pw.start)+'~'+fmtHour(pw.end):null, peakAt=pw?fmtHour(pw.peak):null;
+      const sub=t=>`<div style="font-size:12px;font-weight:800;color:var(--muted);margin:16px 2px 8px;letter-spacing:.4px">${t}</div>`;
+      return `
+        ${sub('📺 유튜브')}
+        <div class="grid">
+          <div class="stat"><div class="k">쇼츠 비중(6주)</div><div class="v">${sp!=null?sp+'%':'-'}</div></div>
+          <div class="stat"><div class="k">최다 채널</div><div class="v" style="font-size:15px">${tc?esc(tc[0]):'-'}</div></div>
+        </div>
+        ${sub('🎵 음악')}
+        <div class="grid">
+          <div class="stat"><div class="k">최애 아티스트</div><div class="v" style="font-size:17px">${ta?esc(ta[0]):'-'}</div></div>
+          <div class="stat"><div class="k">🎵 가장 많이 들은 곡</div><div class="v" style="font-size:13px;line-height:1.35">${topTrk?esc(topTrk[0])+' <span class="muted" style="font-size:11px">('+topTrk[1]+'회)</span>':'-'}</div></div>
+        </div>
+        ${sub('📱 스크린타임 (이번 주)')}
+        ${S?`<div class="grid">
+          <div class="stat"><div class="k">가장 많이 쓴 앱</div><div class="v" style="font-size:15px">${apps[0]?esc(apps[0].name):'-'}</div></div>
+          <div class="stat"><div class="k">주 사용 시간대</div><div class="v" style="font-size:15px">${peakRange||'-'}</div></div>
+        </div>
+        <div class="hint">일 평균 ${fmtMin(S.daily_avg_min||0)} · 주간 ${fmtMin(S.total_min||0)}${peakRange?` · 미디어는 ${peakRange}에 가장 많이 사용(피크 ${peakAt})`:''}</div>
+        <div style="margin-top:12px"><span class="muted" style="font-size:12px">가장 많이 쓴 앱 TOP 3 (사용 시간)</span></div>
+        ${hbars(apps.slice(0,3).map(a=>({name:a.name,v:a.min})),Math.max(1,...apps.slice(0,3).map(a=>a.min||0)),fmtMin,(it,i)=>i===0?'warn':'')}`
+        :`<div class="hint">스크린타임 데이터 없음 (사진 업로드 시 표시)</div>`}
+        <button class="btn alt" style="margin-top:14px" onclick="ALOS.go('media')">미디어 자세히 보기</button>`;})()}
+  </div>`;
+}
+
+function viewDiary(){
+  const today=todayISO(); const ex=state.diary[today];
+  const dates=Object.keys(state.diary).sort().reverse();
+  return `
+  <div class="card">
+    <h2>오늘의 일기 · ${fmtK(today)}</h2>
+    <label class="fl">오늘의 기분</label>
+    <div class="chips" id="d_mood">
+      ${MOODS.map(m=>{const on=ex&&ex.mood===m[0];return `<span class="chip${on?' on':''}" data-m="${esc(m[0])}" data-col="${m[1]}"${on?` style="border-color:${m[1]};color:${m[1]};background:${m[1]}22"`:''} onclick="ALOS.mood(this)">${m[0]}</span>`;}).join('')}
+    </div>
+    <textarea id="d_text" placeholder="오늘 있었던 일, 떠오른 생각, 가치와 닿은 순간…">${esc(ex?ex.text:'')}</textarea>
+    <label class="fl">감정 태그</label>
+    <div class="chips" id="d_chips">
+      ${TAGS_POS.map(t=>`<span class="chip ${ex&&ex.tags&&ex.tags.includes(t)?'on':''}" data-t="${t}" onclick="ALOS.tag(this)">${t}</span>`).join('')}
+      ${TAGS_NEG.map(t=>`<span class="chip neg ${ex&&ex.tags&&ex.tags.includes(t)?'on':''}" data-t="${t}" onclick="ALOS.tag(this)">${t}</span>`).join('')}
+    </div>
+    <button class="btn" style="margin-top:14px" onclick="ALOS.saveDiary()">${ex?'일기 수정':'일기 저장'}</button>
+  </div>
+  <div class="card">
+    <h2>지난 기록 (${dates.length})</h2>
+    ${dates.length? dates.map(d=>{const e=state.diary[d];return `
+      <div class="entry">
+        <button class="del" onclick="ALOS.delDiary('${d}')">삭제</button>
+        <div class="meta"><span>${fmtK(d)}</span></div>
+        ${e.mood?`<span class="tag" style="background:${(MOOD_COL[e.mood]||'#64748B')}22;color:${MOOD_COL[e.mood]||'#64748B'}">${esc(e.mood)}</span> `:''}
+        ${(e.tags||[]).map(t=>`<span class="tag">${esc(t)}</span> `).join('')}
+        <p style="margin-top:6px">${esc(e.text)}</p>
+      </div>`;}).join('')
+      : `<div class="empty"><span class="ic">📝</span>아직 기록이 없어요.<br>위에서 오늘의 일기를 남겨보세요.</div>`}
+  </div>`;
+}
+
+function seg(t){return `<div style="font-size:16px;font-weight:800;margin:10px 2px 10px;color:var(--text);letter-spacing:.3px">${t}</div>`;}
+function hbars(items,maxv,fmt,colorFn){
+  return items.map((it,i)=>{const w=Math.max(3,Math.round((it.v/maxv)*100));
+    const c=colorFn?colorFn(it,i):'';
+    return `<div class="hrow"><div class="hn">${esc(it.name)}</div>
+      <div class="htrack"><div class="hfill ${c}" style="width:${w}%"></div></div>
+      <div class="hv">${fmt(it.v)}</div></div>`;}).join('');
+}
+function screentimeCards(ins){
+  const st=ins&&ins.screentime; if(!st) return '';
+  const S=st.screen_time||{}, cats=S.categories||[], apps=S.top_apps||[];
+  const total=S.total_min||sum(cats.map(c=>c.min))||1;
+  const ent=(cats.find(c=>/엔터/.test(c.name))||{}).min||0;
+  const prod=(cats.find(c=>/생산|금융/.test(c.name))||{}).min||0;
+  const ratio=prod?(ent/prod):0;
+  const CC={'엔터테인먼트':'var(--violet)','생산성 및 금융':'var(--emerald)','게임':'var(--warn)'};
+  const named=sum(cats.map(c=>c.min));
+  const segs=cats.map(c=>`<div style="width:${(c.min/total*100).toFixed(1)}%;background:${CC[c.name]||'var(--faint)'}" title="${esc(c.name)} ${fmtMin(c.min)}"></div>`).join('')
+    +(total>named?`<div style="width:${((total-named)/total*100).toFixed(1)}%;background:var(--border)" title="기타"></div>`:'');
+  const legend=cats.map(c=>`<span><span class="dot" style="background:${CC[c.name]||'var(--faint)'}"></span>${esc(c.name)} ${fmtMin(c.min)}</span>`).join('')
+    +(total>named?`<span><span class="dot" style="background:var(--border)"></span>기타 ${fmtMin(total-named)}</span>`:'');
+  const maxApp=Math.max(1,...apps.map(a=>a.min));
+  const appBars=hbars(apps.map(a=>({name:a.name,v:a.min})),maxApp,fmtMin,(it,i)=>i===0?'warn':'');
+  const insight=ratio>=2
+    ? `엔터테인먼트(${fmtMin(ent)})가 생산성(${fmtMin(prod)})의 <b class="vi">${ratio.toFixed(1)}배</b>. 단일 앱 1위는 <b>${esc(apps[0]?apps[0].name:'')}</b> ${apps[0]?fmtMin(apps[0].min):''} — 6주 쇼츠 패턴과 같은 신호예요.`
+    : `지난주 하루 평균 ${fmtMin(S.daily_avg_min||0)} 사용.`;
+  const pk=st.pickups||{}, nt=st.notifications||{};
+  const fa=(pk.first_after_wake||[]).map(x=>({name:x.name,v:x.count}));
+  const maxFa=Math.max(1,...fa.map(x=>x.v));
+  const na=(nt.by_app||[]).map(x=>({name:x.name,v:x.count}));
+  const maxNa=Math.max(1,...na.map(x=>x.v));
+  const c1=`<div class="card">
+    <h2>📱 스크린타임 (지난주)</h2>
+    <div class="ringwrap" style="gap:14px">
+      <div><div class="big" style="font-size:34px">${fmtMin(S.daily_avg_min||0)}</div>
+        <div class="sub">하루 평균 ${S.vs_prev_pct!=null?`· 전주 대비 <b class="${S.vs_prev_pct>=0?'bad':'ok'}">${S.vs_prev_pct>=0?'+':''}${S.vs_prev_pct}%</b>`:''}</div></div>
+      <div style="margin-left:auto;text-align:right"><div class="big" style="font-size:22px">${fmtMin(total)}</div><div class="sub">주간 합계</div></div>
+    </div>
+    <div class="segbar" style="margin-top:14px">${segs}</div>
+    <div class="seglg">${legend}</div>
+    <div style="margin-top:14px"><span class="muted" style="font-size:12px">최다 사용 앱</span></div>
+    ${appBars}
+    <div class="hint">${insight}</div>
+  </div>`;
+  const c2=`<div class="card">
+    <h2>화면 깨우기 · 알림</h2>
+    <div class="grid">
+      <div class="stat"><div class="k">하루 화면 깨우기</div><div class="v">${pk.daily_avg||'—'}<span class="muted" style="font-size:12px">번</span></div></div>
+      <div class="stat"><div class="k">하루 알림</div><div class="v">${nt.daily_avg||'—'}<span class="muted" style="font-size:12px">개</span></div></div>
+    </div>
+    ${pk.total?`<div class="hint" style="margin-top:8px">주간 ${pk.total.toLocaleString()}번 깨움${pk.peak_day?` · 최다 ${pk.peak_day}요일 ${pk.peak_count}번`:''}</div>`:''}
+    ${fa.length?`<div style="margin-top:12px"><span class="muted" style="font-size:12px">화면 깬 직후 처음 연 앱</span></div>${hbars(fa,maxFa,v=>v+'번',()=>'em')}`:''}
+    ${na.length?`<div style="margin-top:12px"><span class="muted" style="font-size:12px">알림 많은 앱 (주간)</span></div>${hbars(na,maxNa,v=>v+'개',()=>'warn')}`:''}
+  </div>`;
+  return c1+c2;
+}
+function recentMusicCard(ins){
+  const r=ins&&ins.music&&ins.music.recent_lastfm; if(!r) return '';
+  const mood=r.mood||{}, cafe=(mood.cafe||0)+(mood.mixed||0), hype=mood.hype||0,
+    other=mood.other||0, unk=mood.unknown||0, tot=cafe+hype+other+unk||1;
+  const MC={cafe:'var(--emerald)',hype:'var(--violet)',other:'var(--faint)',unknown:'var(--border)'};
+  const seg=[['집중·카페무드',cafe,MC.cafe],['힙합·하이프',hype,MC.hype],['기타',other,MC.other],['미분류',unk,MC.unknown]];
+  const bar=seg.map(s=>`<div style="width:${(s[1]/tot*100).toFixed(1)}%;background:${s[2]}" title="${s[0]} ${s[1]}"></div>`).join('');
+  const lg=seg.filter(s=>s[1]).map(s=>`<span><span class="dot" style="background:${s[2]}"></span>${s[0]} ${Math.round(s[1]/tot*100)}%</span>`).join('');
+  const wk=r.work||{}, tracks=r.cafe_at_work_top||[];
+  return `<div class="card" style="border-color:var(--emerald)">
+    <h2>🎧 회사에서 듣는 집중 음악 (최근 · Last.fm)</h2>
+    <div class="ringwrap" style="gap:14px;align-items:flex-end">
+      <div><div class="big" style="font-size:34px">${wk.cafe_pct!=null?wk.cafe_pct+'%':'—'}</div>
+        <div class="sub">근무시간 청취 중 <b class="em">카페무드</b> 비중</div></div>
+      <div style="margin-left:auto;text-align:right"><div class="big" style="font-size:20px">${wk.cafe||0}/${wk.total||0}곡</div>
+        <div class="sub">평일 10~18시</div></div>
+    </div>
+    <div class="segbar" style="margin-top:14px">${bar}</div>
+    <div class="seglg">${lg}</div>
+    ${tracks.length?`<div style="margin-top:12px"><span class="muted" style="font-size:12px">근무시간 카페무드 top</span></div>
+      ${tracks.slice(0,6).map((t,i)=>`<div class="lrow"><div class="rk">${i+1}</div><div class="nm">${esc(t[0])}</div><div class="ct">${t[1]}회</div></div>`).join('')}`:''}
+    <div class="hint">${esc(r.note||'')}</div>
+  </div>`;
+}
+function viewMedia(){
+  const ins=state.insights, w=weekData(state.weekOffset);
+  const isMon=new Date().getDay()===1;
+  const PLI={'회사':'🏢','집':'🏠','헬스장(짐박스)':'🏋️','교회':'🏛️','통근':'🚇'};
+  // 음악
+  const byp=ins&&ins.music&&ins.music.by_place;
+  const placeMusic=byp?`<div class="card"><h2>장소별 음악 (위치×음악 매칭)</h2>
+    ${['회사','집','헬스장(짐박스)','교회'].map(lab=>{const d=byp[lab];if(!d)return '';
+      const arts=(d.top_artists||[]).slice(0,3).map(a=>esc(a[0])).join(', ');
+      return `<div class="lrow"><div style="font-size:18px;width:26px">${PLI[lab]||'📍'}</div>
+        <div class="nm"><b>${esc(lab)}</b>${d.note?`<span class="faint" style="font-size:10px"> · ${esc(d.note)}</span>`:''}<div class="ar">${arts||'기록 적음'}</div></div>
+        <div class="ct">${d.plays}곡</div></div>`;}).join('')}
+    ${ins.music.commute&&ins.music.commute['in subway']?`<div class="lrow"><div style="font-size:18px;width:26px">🚇</div>
+      <div class="nm"><b>통근(지하철)</b><div class="ar">${(ins.music.commute['in subway'].top_artists||[]).slice(0,3).map(a=>esc(a[0])).join(', ')}</div></div></div>`:''}
+    </div>`:'';
+  const gen=ins&&ins.music&&ins.music.general&&ins.music.general.top_artists;
+  const genMusic=gen?`<div class="card"><h2>최근 많이 들은 아티스트</h2>
+    ${gen.slice(0,6).map((a,i)=>`<div class="lrow"><div class="rk">${i+1}</div><div class="nm">${esc(a[0])}</div><div class="ct">${a[1]}회</div></div>`).join('')}</div>`:'';
+  const liveMusic=w.music.total?`<div class="card"><h2>이번 주 라이브 (Last.fm)</h2>
+    ${barChart(w.music.daily,w.wk.days.map((d,i)=>DOW[i]),{violet:true})}
+    <div class="hint">총 ${w.music.total}곡 · ${w.music.uniqueArtists}팀 · 동기화 ${relTime(state.lastSync.music)}</div></div>`
+    :`<div class="card"><h2>이번 주 라이브 (Last.fm)</h2><div class="empty"><span class="ic">🎧</span>실시간(오늘까지) 음악은 설정에서 Last.fm 연결 시 표시돼요.</div></div>`;
+  // 유튜브
+  const yt=ins&&ins.youtube; let ytHtml='';
+  if(yt){
+    const lw=yt.last_week, cats=lw&&(lw.categories_accurate||lw.categories||[]);
+    if(isMon&&lw){
+      ytHtml+=`<div class="card" style="border-color:var(--violet)">
+        <h2>📺 저번주 유튜브 알고리즘 (${lw.start}~${lw.end})</h2>
+        <div class="grid"><div class="stat"><div class="k">시청 영상</div><div class="v">${lw.total||0}개</div></div>
+          <div class="stat"><div class="k">쇼츠 비중</div><div class="v">${lw.shorts_pct!=null?lw.shorts_pct+'%':'—'}</div></div></div>
+        <div style="margin-top:12px"><span class="muted" style="font-size:12px">주요 카테고리</span><br>
+          ${(cats||[]).slice(0,6).map(c=>`<span class="pill">${esc(c[0])} ${c[1]}</span>`).join('')}</div>
+        <div style="margin-top:8px"><span class="muted" style="font-size:12px">많이 본 채널</span><br>
+          ${(lw.top_channels||[]).filter(c=>c[0]!=='?').slice(0,5).map(c=>`<span class="pill">${esc(c[0])} ${c[1]}</span>`).join('')}</div></div>`;
+      if(yt.recommend) ytHtml+=`<div class="card"><h2>🎯 이번 주 추천 (알고리즘 탈출)</h2>
+        <p class="hint" style="margin:0 0 8px">${esc(yt.recommend.balance_tip||'')}</p>
+        <span class="muted" style="font-size:12px">구독했지만 최근 안 본 채널</span><br>
+        <div style="margin-top:6px">${(yt.recommend.rediscover_channels||[]).map(c=>`<span class="pill" style="border-color:var(--emerald);color:var(--emerald)">▶ ${esc(c)}</span>`).join('')}</div></div>`;
+    }
+    const ov=yt.overall;
+    if(ov) ytHtml+=`<div class="card"><h2>유튜브 전체 패턴</h2>
+      ${yt.recent6w?`<div class="hint">최근 6주 쇼츠 비중 <b class="vi">${yt.recent6w.shorts_pct}%</b> · 평균 ${Math.round((yt.recent6w.avg_seconds||0)/60)}분/영상</div>`:''}
+      <div style="margin-top:8px"><span class="muted" style="font-size:12px">많이 본 채널</span>
+      ${(ov.top_channels||[]).filter(c=>c[0]!=='?').slice(0,6).map((c,i)=>`<div class="lrow"><div class="rk">${i+1}</div><div class="nm">${esc(c[0])}</div><div class="ct">${c[1]}</div></div>`).join('')}</div></div>`;
+  } else ytHtml=`<div class="card"><div class="empty"><span class="ic">📺</span>유튜브 데이터가 없어요.<br>(앱을 서버로 띄우면 insights.json을 불러옵니다)</div></div>`;
+  const stCards=screentimeCards(ins);
+  const recentCard=recentMusicCard(ins);
+  return seg('🎵 음악')+(placeMusic||recentCard||genMusic||liveMusic?placeMusic+recentCard+genMusic+liveMusic:`<div class="card"><div class="empty"><span class="ic">🎵</span>음악 데이터 없음</div></div>`)
+    +seg('📺 유튜브')+ytHtml
+    +(stCards?seg('📱 스크린타임')+stCards:'');
+}
+
+function viewCoach(){
+  const w=weekData(state.weekOffset), recs=recommendations(state.weekOffset);
+  const negTags=[].concat(...w.diary.map(x=>x.e.tags||[])).filter(t=>NEG_SET.has(t)).length;
+  const hasKey=!!state.settings.geminiKey.trim();
+  return `
+  <div class="card">
+    <h2>이번 주 돌아보기</h2>
+    <div class="grid">
+      <div class="stat"><div class="k">평균 걸음수</div><div class="v">${w.stepAvg.toLocaleString()}</div></div>
+      <div class="stat"><div class="k">일기 기록</div><div class="v">${w.diary.length}일</div></div>
+      <div class="stat"><div class="k">음악 청취</div><div class="v">${w.music.total}곡</div></div>
+      <div class="stat"><div class="k">지친 감정</div><div class="v">${negTags}회</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>이번 주 추천</h2>
+    ${recs.map(r=>`<div class="rec"><h3>${r.emo} ${esc(r.t)}</h3>
+      <p class="why">${esc(r.why)}</p><div class="act">${esc(r.act)}</div></div>`).join('')}
+    <div class="hint">위 추천은 당신의 데이터에서 직접 계산됩니다 (비용 0 · 외부 전송 없음).</div>
+  </div>
+  <div class="card">
+    <h2>AI 심화 코칭 (선택)</h2>
+    <p class="hint" style="margin:0 0 10px">본인 Gemini API 키를 설정에 넣으면, 위 데이터를 바탕으로 더 풍부한 코칭을 받을 수 있어요.
+      키가 없으면 작동하지 않습니다(자동 과금 없음).</p>
+    <button class="btn vi" ${hasKey?'':'disabled'} onclick="ALOS.aiCoach()">${hasKey?'AI 코칭 생성':'Gemini 키 필요'}</button>
+    <div id="ai_out" style="margin-top:12px"></div>
+  </div>`;
+}
+
+function viewSettings(){
+  const s=state.settings;
+  return `
+  <div class="card">
+    <h2>걸음수 연동 (Apple Health → Sheet)</h2>
+    <label class="fl">Google Sheet "웹에 게시" CSV URL</label>
+    <input id="s_sheet" value="${esc(s.sheetUrl)}" placeholder="https://docs.google.com/.../pub?...output=csv"/>
+    <div class="btnrow" style="margin-top:10px">
+      <button class="btn" onclick="ALOS.sync('steps')">걸음수 동기화</button>
+      <button class="btn alt" onclick="ALOS.pasteCSV()">CSV 붙여넣기</button>
+    </div>
+    <div class="hint">시트 컬럼: date,steps,source,recorded_at — 같은 날짜는 마지막 값 사용. CORS가 막히면 'CSV 붙여넣기'를 쓰세요.</div>
+  </div>
+  <div class="card">
+    <h2>걸음수 자동연동 (Google Health) ${ghealth.status==='connected'?'<span class="ok" style="font-size:12px">● 연결됨</span>':''}</h2>
+    <div class="btnrow" style="margin-top:4px">
+      <button class="btn" onclick="ALOS.ghealthConnect()">${ghealth.status==='connected'?'다시 연결':'Google Health 연결'}</button>
+      ${ghealth.status==='connected'?`<button class="btn alt" onclick="ALOS.ghealthSync()">지금 동기화</button>
+      <button class="btn alt" onclick="ALOS.ghealthDisconnect()">연결 해제</button>`:''}
+    </div>
+    <div class="hint">${ghealth.status==='connected'
+      ?'<span class="ok">연결됨</span> · 걸음수가 자동으로 채워집니다(앱 열 때마다 최근 30일 갱신).'
+      :'아래 <b>Google Calendar와 동일한 클라이언트 ID</b>를 써요. GCP 콘솔에서 <b>Google Health API 사용 설정</b> + OAuth 동의화면 스코프 추가 + 본인을 <b>테스트 사용자</b>로 등록하면 이 버튼으로 연결됩니다. (걸음 데이터는 Fitbit 앱 MobileTrack/기기에서 계정으로 들어옴)'}</div>
+  </div>
+  <div class="card">
+    <h2>음악 연동 (Spotify → Last.fm)</h2>
+    <label class="fl">Last.fm 사용자명</label>
+    <input id="s_lfu" value="${esc(s.lastfmUser)}" placeholder="lastfm username"/>
+    <label class="fl">Last.fm API 키</label>
+    <input id="s_lfk" value="${esc(s.lastfmKey)}" placeholder="api key (last.fm/api)"/>
+    <button class="btn" style="margin-top:12px" onclick="ALOS.sync('music')">음악 동기화</button>
+  </div>
+  <div class="card">
+    <h2>코칭 / 목표</h2>
+    <label class="fl">하루 목표 걸음수</label>
+    <input id="s_goal" type="number" value="${s.goal}"/>
+    <label class="fl">내 가치 · 목표 · 주의사항 (AI 코칭에 항상 반영)</label>
+    <textarea id="s_values" placeholder="예: 집중력 회복이 올해 목표. 늦은 밤 과음주의. 가족과의 시간 중요…">${esc(s.values)}</textarea>
+    <label class="fl">Gemini API 키 (선택 · 본인 키, 자동 과금 없음)</label>
+    <input id="s_gem" value="${esc(s.geminiKey)}" placeholder="AI 심화 코칭에만 사용"/>
+    <button class="btn" style="margin-top:12px" onclick="ALOS.saveSettings()">설정 저장</button>
+  </div>
+  <div class="card">
+    <h2>Google Calendar 연동</h2>
+    <label class="fl">OAuth 클라이언트 ID (웹 애플리케이션 · 시크릿 아님)</label>
+    <input id="s_gcal" value="${esc(s.gcalClientId||'')}" placeholder="xxxxx.apps.googleusercontent.com"/>
+    <div class="btnrow" style="margin-top:10px">
+      <button class="btn" onclick="ALOS.gcalConnect()">${gcal.status==='connected'?'다시 연결':'Google 캘린더 연결'}</button>
+      ${gcal.status==='connected'?`<button class="btn alt" onclick="ALOS.gcalDisconnect()">연결 해제</button>`:''}
+    </div>
+    <div class="hint">${gcal.status==='connected'?'<span class="ok">연결됨</span> · 오늘 탭에서 일정 확인 / 추천을 캘린더에 추가':'GCP 콘솔 → 사용자 인증 정보 → OAuth 클라이언트 ID(웹). 승인된 JavaScript 원본에 이 앱 주소(예: http://localhost:8123) 등록 후, 위에 ID 붙여넣고 \'설정 저장\'. 동의는 구글 화면에서 직접 — 시크릿/비번은 안 다룹니다.'}</div>
+  </div>
+  <div class="card">
+    <h2>회복점수 · 주간 신호</h2>
+    <p class="hint" style="margin:0 0 10px">insights.json 없이 회복점수를 쓰려면 4축을 직접 넣어요 (0~100, 높을수록 나쁨). 브라우저에만 저장 · 외부 전송 없음. 매주 갱신하세요.</p>
+    <label class="fl">활동 위축 (A · 집·회사 밖 활동이 줄었나)</label>
+    <input id="s_sigA" type="number" min="0" max="100" value="${s.sigA!=null?s.sigA:50}"/>
+    <label class="fl">밤 스크린 (B · 늦은 시간 화면·취침지연)</label>
+    <input id="s_sigB" type="number" min="0" max="100" value="${s.sigB!=null?s.sigB:50}"/>
+    <label class="fl">수동 소비 (C · 쇼츠·숏폼 스크롤)</label>
+    <input id="s_sigC" type="number" min="0" max="100" value="${s.sigC!=null?s.sigC:50}"/>
+    <label class="fl">음악 정서 (D · 우울·저에너지 음악 편중)</label>
+    <input id="s_sigD" type="number" min="0" max="100" value="${s.sigD!=null?s.sigD:50}"/>
+    <button class="btn" style="margin-top:12px" onclick="ALOS.saveSettings()">저장</button>
+  </div>
+  <div class="card">
+    <h2>데이터</h2>
+    <div class="btnrow">
+      <button class="btn alt" onclick="ALOS.exportWeek()">week_summary.json 내보내기</button>
+    </div>
+    <div class="btnrow" style="margin-top:8px">
+      <button class="btn alt" onclick="ALOS.importJournal()">📔 Apple Journal 일기 가져오기</button>
+    </div>
+    <div class="hint">아이폰 일기 앱 → 내보내기 → 압축 풀고 <b>Entries 폴더의 .html들</b>을 선택하면 날짜·본문·감정이 회복 점수에 반영돼요.</div>
+    <div class="btnrow" style="margin-top:8px">
+      <button class="btn alt" onclick="ALOS.demo()">샘플 데이터로 체험</button>
+      <button class="btn alt" onclick="ALOS.wipe()">모든 데이터 삭제</button>
+    </div>
+    <div class="hint">모든 데이터는 이 브라우저에만 저장됩니다. 외부 서버로 전송하지 않습니다.</div>
+  </div>`;
+}
+
+/* ---------- render ---------- */
+const VIEWS={today:viewToday,diary:viewDiary,media:viewMedia,coach:viewCoach,settings:viewSettings};
+const NAV=[['today','오늘','◎'],['diary','일기','✎'],['media','미디어','▦'],['coach','코칭','✦']];
+function render(){
+  const wk=weekRange(state.weekOffset);
+  const isThis=state.weekOffset===0;
+  document.getElementById('wklabel').innerHTML=
+    `<span style="cursor:pointer" onclick="ALOS.week(-1)">‹</span> `+
+    `${fmtK(wk.start)}–${fmtK(wk.end)} ${isThis?'(이번 주)':''} `+
+    `<span style="cursor:pointer;${isThis?'opacity:.3;pointer-events:none':''}" onclick="ALOS.week(1)">›</span>`;
+  document.getElementById('view').innerHTML=(VIEWS[state.tab]||viewToday)();
+  document.getElementById('nav').innerHTML=NAV.map(n=>
+    `<button class="${state.tab===n[0]?'on':''}" onclick="ALOS.go('${n[0]}')">
+      <span class="i">${n[2]}</span>${n[1]}</button>`).join('');
+  window.scrollTo(0,0);
+}
+
+/* ---------- actions ---------- */
+let pendingTags = null;
+let recoveryAI = null;   // {date, text} — 마지막 AI 서술 캐시 (재렌더 시 복원)
+let gcal = {token:null, exp:0, events:null, status:'idle', tokenClient:null, _cid:null}; // Google Calendar 세션
+let gcalRecs = [];       // 현재 회복 추천 목록 (캘린더 추가 버튼용)
+let ghealth = {token:null, exp:0, status:'idle', client:null, _cid:null, _silent:false};   // Google Health 걸음수 세션
+const ALOS={
+  go(t){ state.tab=t; pendingTags=null; render(); },
+  week(d){ const n=state.weekOffset+d; if(n>0)return; state.weekOffset=n; render(); },
+  tag(el){ el.classList.toggle('on'); },
+  mood(el){ const box=el.parentElement;
+    box.querySelectorAll('.chip').forEach(c=>{c.classList.remove('on');c.style.cssText='';});
+    el.classList.add('on'); const col=el.dataset.col;
+    el.style.cssText=`border-color:${col};color:${col};background:${col}22`; },
+  saveDiary(){
+    const text=document.getElementById('d_text').value.trim();
+    const tags=[...document.querySelectorAll('#d_chips .chip.on')].map(c=>c.dataset.t);
+    const moodEl=document.querySelector('#d_mood .chip.on');
+    const mood=moodEl?moodEl.dataset.m:null;
+    if(!text&&!tags.length&&!mood){toast('기분·내용·감정 중 하나는 입력하세요');return;}
+    const d=todayISO();
+    state.diary[d]={text,tags,mood,ts:Date.now()};
+    save(LS.diary,state.diary); toast('일기 저장됨'); render();
+  },
+  delDiary(d){ if(!confirm(fmtK(d)+' 일기를 삭제할까요?'))return;
+    delete state.diary[d]; save(LS.diary,state.diary); render(); },
+  saveSettings(){
+    const s=state.settings;
+    s.sheetUrl=val('s_sheet'); s.lastfmUser=val('s_lfu'); s.lastfmKey=val('s_lfk');
+    s.goal=parseInt(val('s_goal'),10)||8000; s.values=val('s_values'); s.geminiKey=val('s_gem'); s.gcalClientId=val('s_gcal');
+    if(document.getElementById('s_sigA')) ['A','B','C','D'].forEach(k=>{ const v=parseInt(val('s_sig'+k),10); if(!isNaN(v)) s['sig'+k]=Math.max(0,Math.min(100,v)); });
+    save(LS.settings,s); toast('설정 저장됨'); render();
+  },
+  async sync(kind){
+    // persist field edits first
+    if(document.getElementById('s_sheet')){this.captureSettings();}
+    try{
+      toast(kind==='steps'?'걸음수 동기화 중…':'음악 동기화 중…');
+      const n= kind==='steps'? await syncSteps() : await syncMusic();
+      toast(`동기화 완료 · ${n}건`); render();
+    }catch(e){ toast('동기화 실패: '+e.message); }
+  },
+  captureSettings(){
+    const s=state.settings;
+    if(document.getElementById('s_sheet')){s.sheetUrl=val('s_sheet');s.lastfmUser=val('s_lfu');
+      s.lastfmKey=val('s_lfk');s.goal=parseInt(val('s_goal'),10)||8000;s.values=val('s_values');s.geminiKey=val('s_gem');s.gcalClientId=val('s_gcal');}
+    save(LS.settings,s);
+  },
+  pasteCSV(){
+    const txt=prompt('Sheet에서 복사한 CSV를 붙여넣으세요 (헤더 date,steps 포함):');
+    if(!txt)return; const rows=parseCSV(txt);
+    if(!rows.length){toast('date,steps 데이터를 찾지 못했어요');return;}
+    const n=ingestSteps(rows); toast(`가져옴 · ${n}일`); render();
+  },
+  importJournal(){            // Apple Journal .html 여러 개 선택 → 일기로 병합(게이트 반영)
+    const inp=document.createElement('input'); inp.type='file'; inp.accept='.html,text/html'; inp.multiple=true;
+    inp.onchange=async()=>{ const files=[...(inp.files||[])]; if(!files.length) return;
+      let n=0, skip=0;
+      for(const f of files){ try{ const e=parseJournalEntry(await f.text());
+        if(e){ const prev=state.diary[e.date]||{};
+          state.diary[e.date]={text:e.text, mood:e.mood||prev.mood||'', tags:(e.tags&&e.tags.length)?e.tags:(prev.tags||[]), ts:Date.now()}; n++; }
+        else skip++;
+      }catch(err){ skip++; } }
+      save(LS.diary, state.diary);
+      toast('일기 '+n+'개 가져옴'+(skip?(' · '+skip+'개 건너뜀'):'')); render();
+    };
+    inp.click();
+  },
+  exportWeek(){
+    const w=weekData(state.weekOffset);
+    const obj={subject:'ALOS',week:{start:w.wk.start,end:w.wk.end,timezone:'Asia/Seoul'},
+      steps:{daily:w.wk.days.map(d=>({date:d,steps:state.steps[d]??0}))},
+      music:{source:'Spotify → Last.fm scrobbles (user.getRecentTracks)',
+        total_tracks:w.music.total,unique_artists:w.music.uniqueArtists,
+        top_artists:w.music.topArtists,top_tracks:w.music.topTracks,
+        daily:w.wk.days.map((d,i)=>({date:d,count:w.music.daily[i]}))}};
+    const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download=`week_summary_${w.wk.start}.json`; a.click(); URL.revokeObjectURL(a.href);
+    toast('week_summary.json 내보냄');
+  },
+  async aiCoach(){
+    this.captureSettings();
+    const key=state.settings.geminiKey.trim(); if(!key){toast('Gemini 키가 필요합니다');return;}
+    const out=document.getElementById('ai_out'); out.innerHTML='<div class="hint">생성 중…</div>';
+    const w=weekData(state.weekOffset);
+    const payload={
+      values:state.settings.values,
+      steps:w.steps, stepAvg:w.stepAvg,
+      diary:w.diary.map(x=>({date:x.date,text:x.e.text,tags:x.e.tags})),
+      music:{total:w.music.total,topArtists:w.music.topArtists}
+    };
+    const sys=`당신은 ALOS, 사용자 한 명을 위한 라이프코치다. 절대 일반론을 말하지 마라.`+
+      `아래 JSON의 일기 원문·걸음수·음악을 근거로, 사용자의 일기 문장을 1개 인용하고 걸음수·음악 추세를 언급하라.`+
+      `따뜻하지만 군더더기 없이, 이번 주에 실행할 구체적 행동 2개를 제안하라. 한국어로 200자 내외.`;
+    try{
+      const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+        {method:'POST',headers:{'Content-Type':'application/json'},
+         body:JSON.stringify({contents:[{parts:[{text:sys+'\n\n데이터:\n'+JSON.stringify(payload)}]}]})});
+      const j=await res.json();
+      if(j.error){out.innerHTML=`<div class="bad">오류: ${esc(j.error.message||'')}</div>`;return;}
+      const t=(((j.candidates||[])[0]||{}).content||{}).parts;
+      const text=t&&t[0]?t[0].text:'(응답 없음)';
+      out.innerHTML=`<div class="rec"><p class="why" style="color:var(--text)">${esc(text).replace(/\n/g,'<br>')}</p></div>`;
+    }catch(e){ out.innerHTML=`<div class="bad">요청 실패: ${esc(e.message)}</div>`; }
+  },
+  async aiRecovery(){
+    const key=(state.settings.geminiKey||'').trim();
+    if(!key){toast('설정에서 Gemini 키를 넣어주세요');return;}
+    const r=computeRecovery(); if(!r){toast('회복 데이터가 없어요');return;}
+    const out=document.getElementById('reco_ai'); if(out) out.innerHTML='<div class="hint">AI 코치가 정리 중…</div>';
+    const recent=Object.keys(state.diary).sort().reverse().slice(0,5).map(k=>({date:k,mood:state.diary[k].mood,tags:state.diary[k].tags,text:state.diary[k].text}));
+    const payload={need:r.need,label:r.label,reduce:r.reduce,manage:r.manage,recommend:r.recommend,axes:r.axes,diary:recent};
+    const sys=`당신은 ALOS의 '회복 코치'다. 아래 JSON은 우리 인지행동심리학 엔진이 이미 계산한 분석 결과다. `+
+      `너의 역할은 새 분석/조언/숫자를 만드는 게 아니라, 이 결과를 따뜻하고 담백하게 풀어 말하는 것이다. `+
+      `규칙: ①reduce/manage/recommend의 내용·숫자만 사용(새 조언·숫자·진단 추가 금지) `+
+      `②diary에서 한 문장을 골라 따옴표로 인용 ③가장 우선순위 1개(보통 need 높으면 reduce)를 강조 `+
+      `④의학적 단정 금지, "신호일 수 있어요"식 조심스러운 톤 ⑤한국어 200자 내외, 다정하지만 군더더기 없이. 본문만 출력.`;
+    try{
+      const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+        {method:'POST',headers:{'Content-Type':'application/json'},
+         body:JSON.stringify({contents:[{parts:[{text:sys+'\n\n분석 JSON:\n'+JSON.stringify(payload)}]}]})});
+      const j=await res.json();
+      if(j.error){ if(out) out.innerHTML=`<div class="bad">오류: ${esc(j.error.message||'')}</div>`; return; }
+      const parts=(((j.candidates||[])[0]||{}).content||{}).parts;
+      const text=parts&&parts[0]?parts[0].text:'(응답 없음)';
+      recoveryAI={date:todayISO(),text};
+      if(out) out.innerHTML=aiNarrationHTML(text);
+    }catch(e){ if(out) out.innerHTML=`<div class="bad">요청 실패: ${esc(e.message)}</div>`; }
+  },
+  gcalConnect(){
+    if(document.getElementById('s_gcal')) this.captureSettings();
+    const cid=(state.settings.gcalClientId||'').trim();
+    if(!cid){ toast('설정에 Google 클라이언트 ID를 먼저 입력하세요'); return; }
+    gcal.status='connecting'; gcal._silent=false; render();
+    loadGIS(()=>{ const c=gcalEnsureClient();
+      if(!c){ toast('구글 로그인 모듈 로딩 실패'); gcal.status='error'; render(); return; }
+      const saved=load(LS.gcal,null), consented=!!(saved&&saved.consented);
+      c.requestAccessToken({prompt: consented?'':'consent'}); });
+  },
+  gcalDisconnect(){ gcal.token=null; gcal.exp=0; gcal.events=null; gcal.status='idle';
+    try{localStorage.removeItem(LS.gcal);}catch(e){} toast('캘린더 연결 해제'); render(); },
+  ghealthConnect(){
+    if(document.getElementById('s_gcal')) this.captureSettings();
+    const cid=(state.settings.gcalClientId||'').trim();
+    if(!cid){ toast('설정에 Google 클라이언트 ID를 먼저 입력하세요(캘린더와 동일)'); return; }
+    ghealth.status='connecting'; ghealth._silent=false; render();
+    loadGIS(()=>{ const c=ghealthEnsureClient();
+      if(!c){ toast('구글 로그인 모듈 로딩 실패'); ghealth.status='error'; render(); return; }
+      const sv=load(LS.ghealth,null), consented=!!(sv&&sv.consented);
+      c.requestAccessToken({prompt: consented?'':'consent'}); });
+  },
+  ghealthDisconnect(){ ghealth.token=null; ghealth.exp=0; ghealth.status='idle';
+    try{localStorage.removeItem(LS.ghealth);}catch(e){} toast('Google Health 연결 해제'); render(); },
+  async ghealthSync(){ if(ghealth.status!=='connected'){ toast('먼저 Google Health를 연결하세요'); return; }
+    toast('걸음수 가져오는 중…'); const n=await ghealthSyncSteps(); render();
+    toast(ghealth.lastError?('Health API 오류: '+ghealth.lastError):('걸음수 '+n+'일 갱신')); },
+  async gcalAddEvent(i){
+    if(!gcal.token){ toast('먼저 오늘 일정 카드에서 캘린더를 연결하세요'); return; }
+    let title=(gcalRecs[i]||'회복 활동'); title=title.split(/[.·\n(]/)[0].trim().slice(0,60);
+    const start=new Date(); start.setHours(20,0,0,0); if(start.getTime()<Date.now()) start.setDate(start.getDate()+1);
+    const end=new Date(start.getTime()+30*60000);
+    const body={summary:'[ALOS] '+title, description:'ALOS 회복 추천 활동 — 행동활성화(BA) 스케줄링',
+      start:{dateTime:start.toISOString()}, end:{dateTime:end.toISOString()}};
+    try{ const res=await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events',
+        {method:'POST',headers:{Authorization:'Bearer '+gcal.token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(!res.ok){ const j=await res.json().catch(()=>({})); toast('추가 실패: '+((j.error||{}).message||res.status)); return; }
+      toast('캘린더 추가됨: '+title+' (20:00, 시간은 캘린더에서 조정)'); gcalFetchEvents();
+    }catch(e){ toast('추가 실패: '+e.message); }
+  },
+  demo(){
+    const hasData=Object.keys(state.diary).length||Object.keys(state.steps).length||(state.music.tracks||[]).length;
+    if(hasData && !confirm('샘플 데이터로 교체할까요? 현재 일기·걸음수·음악이 대체됩니다.')) return;
+    state.diary={}; state.steps={}; state.music={tracks:[],fetchedAt:null};
+    const wk=weekRange(0), pk=weekRange(-1);
+    const stepSeq=[6800,7200,5400,8100,6200,8400,4500];   // this week avg ~6657, declined
+    const prevSeq=[8200,8600,7900,9100,8400,9800,7600];   // prev week avg ~8514
+    wk.days.forEach((d,i)=>state.steps[d]=stepSeq[i]);
+    pk.days.forEach((d,i)=>state.steps[d]=prevSeq[i]);
+    state.diary[wk.days[0]]={text:'월요일부터 일이 몰려서 정신없었다. 그래도 아침 운동은 지킴.',tags:['뿌듯','지침'],ts:Date.now()};
+    state.diary[wk.days[2]]={text:'집중이 안 돼서 계속 폰만 봤다. 스스로한테 좀 실망.',tags:['무기력','불안'],ts:Date.now()};
+    state.diary[wk.days[4]]={text:'오랜만에 친구랑 통화. 마음이 좀 가벼워졌다.',tags:['평온','감사'],ts:Date.now()};
+    const arts=['NewJeans','IU','The Weeknd','Tom Misch','Daft Punk'];
+    const tracks=[];
+    const seed=(days,counts)=>days.forEach((d,di)=>{for(let i=0;i<counts[di];i++){
+      tracks.push({date:d,artist:arts[i%arts.length],name:'Track '+(i%4+1),ts:new Date(d+'T12:00:00').getTime()+i*60000});}});
+    seed(wk.days,[21,34,18,29,41,26,15]);   // this week ~184곡
+    seed(pk.days,[12,18,10,16,14,20,12]);   // prev week ~102곡 (음악 증가 추세)
+    state.music={tracks,fetchedAt:Date.now(),weekStart:wk.start};
+    save(LS.steps,state.steps);save(LS.diary,state.diary);save(LS.music,state.music);
+    state.lastSync.steps=Date.now();state.lastSync.music=Date.now();
+    toast('샘플 데이터를 채웠어요'); state.tab='today'; render();
+  },
+  wipe(){ if(!confirm('모든 일기·걸음수·음악·설정을 삭제할까요?'))return;
+    Object.values(LS).forEach(k=>localStorage.removeItem(k));
+    state.diary={};state.steps={};state.music={tracks:[],fetchedAt:null};
+    state.settings={sheetUrl:'',lastfmUser:'',lastfmKey:'',geminiKey:'',goal:8000,values:'',gcalClientId:''};
+    toast('삭제 완료'); state.tab='today'; render(); }
+};
+function val(id){const e=document.getElementById(id);return e?e.value.trim():'';}
+window.ALOS=ALOS;
+
+/* ---------- onboarding ---------- */
+function onboarding(){
+  const root=document.getElementById('obroot');
+  root.innerHTML=`<div class="ob">
+    <div class="logo">✦</div>
+    <h1>ALOS</h1>
+    <div class="tl">PERSONAL LIFE COACH</div>
+    <div class="desc">ALOS는 <b>일반론적인 조언을 하지 않습니다.</b> 당신의 <b>일기(가치·감정)</b>,
+      <b>걸음수(신체 리듬)</b>, <b>음악(감정의 조율)</b>을 연결해 오직 당신만을 위한
+      이번 주 추천을 만듭니다.</div>
+    <div class="feat">
+      <div class="f"><div class="ic">📝</div><div class="t">감정 일기</div><div class="s">로컬 저장 · 비공개</div></div>
+      <div class="f"><div class="ic">📈</div><div class="t">걸음수 연동</div><div class="s">Apple Health → Sheet</div></div>
+      <div class="f"><div class="ic">🎧</div><div class="t">음악 분석</div><div class="s">Spotify → Last.fm</div></div>
+      <div class="f"><div class="ic">✦</div><div class="t">차주 추천</div><div class="s">데이터 기반 · 무료</div></div>
+    </div>
+    <button class="btn" onclick="ALOS._start()">시작하기</button>
+    <button class="btn alt" style="margin-top:8px;max-width:360px" onclick="ALOS._startDemo()">샘플 데이터로 둘러보기</button>
+  </div>`;
+}
+ALOS._start=()=>{ save(LS.onboarded,true); document.getElementById('obroot').innerHTML=''; render(); };
+ALOS._startDemo=()=>{ save(LS.onboarded,true); document.getElementById('obroot').innerHTML=''; ALOS.demo(); };
+
+/* ---------- boot ---------- */
+function boot(){ if(load(LS.onboarded,false)){ render(); gcalRestore(); ghealthRestore(); }
+  else { onboarding(); } }
+fetch('insights.json').then(r=>r.ok?r.json():null).then(j=>{state.insights=j;}).catch(()=>{}).finally(boot);
+})();
+</script>
+</body>
+</html>
